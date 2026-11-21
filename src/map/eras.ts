@@ -67,6 +67,31 @@ export const eras: Era[] = [
     ],
     hide: ['Germany'],
   },
+  {
+    id: 'africa-1970s',
+    label: '1971–75 · old names in Africa',
+    regions: [
+      { name: 'Dahomey', color: '#c8553d', merge: ['Benin'] },
+      { name: 'Upper Volta', color: '#7fb069', merge: ['Burkina Faso'] },
+      { name: 'Zaire', color: '#5a7d9a', merge: ['Dem. Rep. Congo'] },
+    ],
+  },
+  {
+    id: 'rhodesia',
+    label: '1965–79 · Rhodesia and South West Africa',
+    regions: [
+      { name: 'Rhodesia', color: '#c8553d', merge: ['Zimbabwe'] },
+      { name: 'South West Africa', color: '#7fb069', merge: ['Namibia'] },
+    ],
+  },
+  {
+    id: 'ceylon-burma',
+    label: '1948–72 · Ceylon and Burma',
+    regions: [
+      { name: 'Ceylon', color: '#c8553d', merge: ['Sri Lanka'] },
+      { name: 'Burma', color: '#7fb069', merge: ['Myanmar'] },
+    ],
+  },
 ];
 
 export function eraById(id: string): Era | undefined {

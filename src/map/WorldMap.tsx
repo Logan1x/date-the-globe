@@ -11,15 +11,11 @@ type Topology = { type: string; objects: Record<string, TopoObject>; arcs: unkno
 
 const countries = JSON.parse(countriesRaw) as Topology;
 
-// Distinct country colours (greedy colouring so neighbours never match).
 const PALETTE = ['#6d8fb3', '#8ba36b', '#c2914f', '#bd6f6f', '#9a82bd', '#bfa243', '#63a39f', '#b376a0'];
 
 const LABEL_SIZE = 7;
-const CHAR_W = 0.58;
-const LINE_H = 1.15;
-const PAD = 4;
 
-interface CountryFeature { key: string; feature: unknown; fill: string; }
+interface CountryFeature { key: string; name: string; feature: unknown; fill: string; }
 interface RegionGeom { key: string; geometry: unknown; fill: string; }
 interface Candidate { key: string; name: string; anchor: [number, number]; area: number; isRegion: boolean; }
 interface StaticData { countryFeatures: CountryFeature[]; regions: RegionGeom[]; candidates: Candidate[]; }
@@ -48,7 +44,7 @@ function buildStatic(era: Era): StaticData {
   for (let i = 0; i < geometries.length; i++) {
     const name = names[i];
     if (!name || hidden.has(name)) continue;
-    countryFeatures.push({ key: `country-${i}`, feature: features[i], fill: colorOf[i] });
+    countryFeatures.push({ key: `country-${i}`, name, feature: features[i], fill: colorOf[i] });
     if (!memberNames.has(name)) {
       candidates.push({
         key: `country-${i}`, name,
@@ -79,50 +75,42 @@ function buildStatic(era: Era): StaticData {
   return { countryFeatures, regions, candidates };
 }
 
-function declutter(candidates: Candidate[], rotation: Rotation, scale: number): Label[] {
+/** Front-hemisphere labels for the era's highlighted states (always shown). */
+function regionLabels(candidates: Candidate[], rotation: Rotation): Label[] {
   const { projection } = createProjection(rotation);
-  const projected = candidates
-    .filter((c) => isFront(rotation, c.anchor))
+  return candidates
+    .filter((c) => c.isRegion && isFront(rotation, c.anchor))
     .map((c) => {
       const p = projection(c.anchor);
-      return { key: c.key, name: c.name, x: p?.[0] ?? 0, y: p?.[1] ?? 0, area: c.area, isRegion: c.isRegion };
-    })
-    .sort((a, b) => {
-      if (a.isRegion !== b.isRegion) return a.isRegion ? -1 : 1;
-      return b.area - a.area;
+      return { key: c.key, name: c.name, x: p?.[0] ?? 0, y: p?.[1] ?? 0 };
     });
-
-  const kept: typeof projected = [];
-  for (const c of projected) {
-    const cw = c.name.length * LABEL_SIZE * CHAR_W + PAD;
-    const ch = LABEL_SIZE * LINE_H + PAD;
-    let ok = true;
-    for (const k of kept) {
-      const kw = k.name.length * LABEL_SIZE * CHAR_W + PAD;
-      const kh = LABEL_SIZE * LINE_H + PAD;
-      if (
-        Math.abs(c.x - k.x) < (cw + kw) / (2 * scale) &&
-        Math.abs(c.y - k.y) < (ch + kh) / (2 * scale)
-      ) { ok = false; break; }
-    }
-    if (ok) kept.push(c);
-  }
-  return kept.map((c) => ({ key: c.key, name: c.name, x: c.x, y: c.y }));
 }
 
-export function WorldMap({ era, rotation, scale, ariaLabel }: {
-  era: Era; rotation: Rotation; scale: number; ariaLabel: string;
+export function WorldMap({ era, rotation, scale, revealed, ariaLabel }: {
+  era: Era; rotation: Rotation; scale: number; revealed: string | null; ariaLabel: string;
 }) {
   const staticData = useMemo(() => buildStatic(era), [era]);
   const rendered = useMemo(() => {
-    const { path } = createProjection(rotation);
+    const { path, projection } = createProjection(rotation);
+    const labels = regionLabels(staticData.candidates, rotation);
+
+    let revealedLabel: Label | null = null;
+    if (revealed) {
+      const c = staticData.candidates.find((x) => !x.isRegion && x.name === revealed);
+      if (c && isFront(rotation, c.anchor)) {
+        const p = projection(c.anchor);
+        revealedLabel = { key: c.key, name: c.name, x: p?.[0] ?? 0, y: p?.[1] ?? 0 };
+      }
+    }
+
     return {
       land: landD(rotation),
-      countries: staticData.countryFeatures.map((c) => ({ key: c.key, d: (path(c.feature as never) as string | null) ?? '', fill: c.fill })),
+      countries: staticData.countryFeatures.map((c) => ({ key: c.key, name: c.name, d: (path(c.feature as never) as string | null) ?? '', fill: c.fill })),
       regions: staticData.regions.map((r) => ({ key: r.key, d: (path(r.geometry as never) as string | null) ?? '', fill: r.fill })),
-      labels: declutter(staticData.candidates, rotation, scale),
+      labels,
+      revealedLabel,
     };
-  }, [staticData, rotation, scale]);
+  }, [staticData, rotation, scale, revealed]);
 
   return (
     <svg viewBox={VIEWBOX} preserveAspectRatio="xMidYMid meet" className="world-map" role="img" aria-label={ariaLabel}>
@@ -135,11 +123,14 @@ export function WorldMap({ era, rotation, scale, ariaLabel }: {
       </defs>
       <path d={SPHERE_D} fill="url(#ocean)" className="map-sphere" />
       <path d={rendered.land} className="map-land" />
-      {rendered.countries.map((c) => <path key={c.key} d={c.d} fill={c.fill} className="map-country" />)}
+      {rendered.countries.map((c) => <path key={c.key} d={c.d} fill={c.fill} data-country={c.name} className="map-country" />)}
       {rendered.regions.map((r) => <path key={r.key} d={r.d} fill={r.fill} className="map-region" />)}
       {rendered.labels.map((l) => (
-        <text key={l.key} x={l.x} y={l.y} style={{ fontSize: LABEL_SIZE / scale }} className="map-country-label">{l.name}</text>
+        <text key={l.key} x={l.x} y={l.y} style={{ fontSize: LABEL_SIZE / scale }} className="map-region-label">{l.name}</text>
       ))}
+      {rendered.revealedLabel && (
+        <text x={rendered.revealedLabel.x} y={rendered.revealedLabel.y} style={{ fontSize: LABEL_SIZE / scale }} className="map-country-label">{rendered.revealedLabel.name}</text>
+      )}
     </svg>
   );
 }

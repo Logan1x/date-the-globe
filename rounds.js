@@ -6,6 +6,7 @@
 export const rounds = [
   {
     era: 'europe-ussr',
+    difficulty: 'medium',
     mapLabel:
       'A world map with a single Germany and a vast Soviet Union still whole. Yugoslavia and Czechoslovakia appear as single countries.',
     start: 1990,
@@ -52,6 +53,7 @@ export const rounds = [
   },
   {
     era: 'india-pakistan',
+    difficulty: 'easy',
     mapLabel:
       'A world map of the Indian subcontinent after partition: India whole, and Pakistan shown as two wings — west and east — with the eastern wing labelled East Pakistan.',
     start: 1947,
@@ -98,6 +100,7 @@ export const rounds = [
   },
   {
     era: 'divided-germany',
+    difficulty: 'easy',
     mapLabel:
       'A world map of Europe split by the Cold War: Germany divided into East and West, with Czechoslovakia, Yugoslavia and the Soviet Union as single states.',
     start: 1961,
@@ -139,6 +142,102 @@ export const rounds = [
         lat: 49.8,
         source: 'Wikipedia — Czechoslovakia',
         sourceUrl: 'https://en.wikipedia.org/wiki/Czechoslovakia',
+      },
+    ],
+  },
+  {
+    era: 'africa-1970s',
+    difficulty: 'medium',
+    mapLabel:
+      'A world map of Africa showing three countries under older names: Dahomey, Upper Volta and Zaire.',
+    start: 1971,
+    end: 1975,
+    hint: 'Three African countries carry names that have since changed. When were all three in use at once?',
+    clues: [
+      {
+        title: 'Dahomey',
+        description:
+          'The country now called Benin was named Dahomey until 30 November 1975.',
+        lng: 2.3,
+        lat: 9.3,
+        source: 'Wikipedia — Benin',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Benin',
+      },
+      {
+        title: 'Upper Volta',
+        description:
+          'Burkina Faso was called Upper Volta until 1984.',
+        lng: -1.5,
+        lat: 12.3,
+        source: 'Wikipedia — Burkina Faso',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Burkina_Faso',
+      },
+      {
+        title: 'Zaire',
+        description:
+          'The Democratic Republic of the Congo was named Zaire from 1971 until 1997.',
+        lng: 22.0,
+        lat: -3.0,
+        source: 'Wikipedia — Zaire',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Zaire',
+      },
+    ],
+  },
+  {
+    era: 'rhodesia',
+    difficulty: 'hard',
+    mapLabel:
+      'A world map of southern Africa showing Rhodesia and South West Africa — older names for Zimbabwe and Namibia.',
+    start: 1965,
+    end: 1979,
+    hint: 'One of these states declared independence on its own in 1965 under a name it kept for just over a decade.',
+    clues: [
+      {
+        title: 'Rhodesia',
+        description:
+          'The country now called Zimbabwe was Rhodesia from 1965, when it declared independence, until it became Zimbabwe in 1980.',
+        lng: 29.0,
+        lat: -19.0,
+        source: 'Wikipedia — Rhodesia',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Rhodesia',
+      },
+      {
+        title: 'South West Africa',
+        description:
+          'Namibia was administered as South West Africa until it became independent in 1990.',
+        lng: 17.0,
+        lat: -22.0,
+        source: 'Wikipedia — South West Africa',
+        sourceUrl: 'https://en.wikipedia.org/wiki/South_West_Africa',
+      },
+    ],
+  },
+  {
+    era: 'ceylon-burma',
+    difficulty: 'hard',
+    mapLabel:
+      'A world map of South Asia showing Ceylon and Burma — older names for Sri Lanka and Myanmar.',
+    start: 1948,
+    end: 1972,
+    hint: 'Two countries here kept their colonial-era names into the second half of the twentieth century. When did the first change?',
+    clues: [
+      {
+        title: 'Ceylon',
+        description:
+          'Sri Lanka was called Ceylon until it changed its name in 1972.',
+        lng: 80.7,
+        lat: 7.5,
+        source: 'Wikipedia — Sri Lanka',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Sri_Lanka',
+      },
+      {
+        title: 'Burma',
+        description:
+          'Myanmar was known as Burma until 1989.',
+        lng: 96.0,
+        lat: 21.0,
+        source: 'Wikipedia — Myanmar',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Myanmar',
       },
     ],
   },
