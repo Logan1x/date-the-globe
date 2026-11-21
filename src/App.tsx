@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { createMapView } from '../map-view.js';
 import { rounds } from '../rounds.js';
-import { compareGuess, describeOffset, parseYear } from '../scoring.js';
-
-const maps = import.meta.glob<string>('../maps/*.svg', { eager: true, import: 'default', query: '?url' });
+import { compareGuess, describeOffset } from '../scoring.js';
+import { eraById, eras } from './map/eras';
+import { toPercent, type Rotation } from './map/projection';
+import { WorldMap } from './map/WorldMap';
 type Mode = 'year' | 'range';
-type Field = 'year' | 'start' | 'end';
 type Guess = { year: number } | { start: number; end: number };
 type Round = (typeof rounds)[number];
 
@@ -27,19 +25,115 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
   onNext: (correct: boolean) => void; last: boolean; focusMap: boolean;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
-  const layer = useRef<HTMLDivElement>(null);
-  const mapView = useRef<ReturnType<typeof createMapView> | null>(null);
   const resultTitle = useRef<HTMLHeadingElement>(null);
   const [hint, setHint] = useState(false);
-  const [error, setError] = useState<{ field: Field; message: string } | null>(null);
+  const [year, setYear] = useState(1965);
+  const [rangeStart, setRangeStart] = useState(1960);
   const [result, setResult] = useState<ReturnType<typeof scoreGuess> | null>(null);
+  const [scale, setScale] = useState(1);
+  const [rotation, setRotation] = useState<Rotation>([10, -15]);
+  const era = eraById(round.era) ?? eras[0];
+
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const dragStart = useRef<{ x: number; y: number; rot: Rotation } | null>(null);
+  const pinchStart = useRef<{ dist: number; scale: number } | null>(null);
+  const animRef = useRef<number | null>(null);
+
+  function stopAnimation() {
+    if (animRef.current !== null) {
+      cancelAnimationFrame(animRef.current);
+      animRef.current = null;
+    }
+  }
+
+  function animateTo(targetRot: Rotation, targetScale: number) {
+    stopAnimation();
+    const fromRot = rotation;
+    const fromScale = scale;
+    let dLng = targetRot[0] - fromRot[0];
+    while (dLng > 180) dLng -= 360;
+    while (dLng < -180) dLng += 360;
+    const start = performance.now();
+    const duration = 700;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const e = 1 - Math.pow(1 - t, 3);
+      setRotation([fromRot[0] + dLng * e, fromRot[1] + (targetRot[1] - fromRot[1]) * e]);
+      setScale(fromScale + (targetScale - fromScale) * e);
+      if (t < 1) animRef.current = requestAnimationFrame(step);
+      else animRef.current = null;
+    };
+    animRef.current = requestAnimationFrame(step);
+  }
+
+  function focusOnClues() {
+    const lats = round.clues.map((c) => c.lat);
+    const lngs = round.clues.map((c) => c.lng);
+    const cy = lats.reduce((a, b) => a + b, 0) / lats.length;
+    const cx = lngs.reduce((a, b) => a + b, 0) / lngs.length;
+    const spread = Math.max(...round.clues.map((c) => Math.max(Math.abs(c.lat - cy), Math.abs(c.lng - cx))));
+    const targetScale = Math.max(1.8, Math.min(4.5, 75 / (spread + 10)));
+    animateTo([-cx, -cy], targetScale);
+  }
+
+  useEffect(() => () => stopAnimation(), []);
+
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    stopAnimation();
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 1) {
+      dragStart.current = { x: e.clientX, y: e.clientY, rot: rotation };
+      pinchStart.current = null;
+    } else if (pointers.current.size === 2) {
+      const [a, b] = [...pointers.current.values()];
+      pinchStart.current = { dist: Math.hypot(a.x - b.x, a.y - b.y), scale };
+      dragStart.current = null;
+    }
+  }
+
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (!pointers.current.has(e.pointerId)) return;
+    pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 1 && dragStart.current) {
+      const dx = e.clientX - dragStart.current.x;
+      const dy = e.clientY - dragStart.current.y;
+      const [l0, p0] = dragStart.current.rot;
+      setRotation([l0 + dx * 0.25, Math.max(-90, Math.min(90, p0 - dy * 0.25))]);
+    } else if (pointers.current.size === 2 && pinchStart.current) {
+      const [a, b] = [...pointers.current.values()];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      setScale(Math.max(1, Math.min(8, (pinchStart.current.scale * dist) / Math.max(pinchStart.current.dist, 1))));
+    }
+  }
+
+  function onPointerEnd(e: React.PointerEvent<HTMLDivElement>) {
+    pointers.current.delete(e.pointerId);
+    if (pointers.current.size === 0) {
+      dragStart.current = null;
+      pinchStart.current = null;
+    } else if (pointers.current.size === 1) {
+      const [p] = [...pointers.current.values()];
+      dragStart.current = { x: p.x, y: p.y, rot: rotation };
+      pinchStart.current = null;
+    }
+  }
+
+  // Attach the wheel listener non-passively so preventDefault stops page scroll.
+  useEffect(() => {
+    const el = viewport.current;
+    if (!el) return;
+    const handler = (e: WheelEvent) => {
+      e.preventDefault();
+      setScale((s) => Math.max(1, Math.min(8, s * Math.pow(1.2, -e.deltaY / 100))));
+    };
+    el.addEventListener('wheel', handler, { passive: false });
+    return () => el.removeEventListener('wheel', handler);
+  }, []);
 
   useEffect(() => {
-    if (!viewport.current || !layer.current) return;
-    const view = createMapView(viewport.current, layer.current);
-    mapView.current = view;
-    if (focusMap) viewport.current.focus();
-    return () => { view.destroy(); mapView.current = null; };
+    if (focusMap) viewport.current?.focus();
   }, [focusMap]);
 
   useEffect(() => {
@@ -48,52 +142,32 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    const read = (field: Field) => parseYear(String(data.get(field) ?? ''));
-    const fail = (field: Field, message: string) => {
-      setError({ field, message });
-      const input = form.elements.namedItem(field);
-      if (input instanceof HTMLInputElement) input.focus();
-    };
-    let guess: Guess;
-    if (mode === 'year') {
-      const year = read('year');
-      if (year === null) return fail('year', 'Enter a four-digit year.');
-      guess = { year };
-    } else {
-      const start = read('start');
-      const end = read('end');
-      if (start === null) return fail('start', 'Enter a four-digit starting year.');
-      if (end === null) return fail('end', 'Enter a four-digit ending year.');
-      if (end < start) return fail('end', 'The end year can’t be before the start year.');
-      guess = { start, end };
-    }
-    mapView.current?.reset();
+    const guess: Guess = mode === 'year' ? { year } : { start: rangeStart, end: rangeStart + 10 };
+    focusOnClues();
     setResult(scoreGuess(guess, round));
   }
 
-  const fields: [Field, string][] = [['year', 'Year'], ['start', 'From'], ['end', 'To']];
-
   return <section aria-label="Map puzzle">
     <figure className="chart">
-      <div ref={viewport} id="viewport" className="viewport" role="group" tabIndex={0} aria-label="Interactive map" aria-describedby="map-help">
-        <div ref={layer} id="layer" className="layer">
-          <img id="map" alt={round.mapLabel} src={maps[`../${round.map.slice(2)}`]} />
-          <div id="markers" aria-hidden="true">{result && round.clues.map((clue, i) => (
-            <span key={clue.title} className="pin" style={{ left: `${clue.x}%`, top: `${clue.y}%` }}>{i + 1}</span>
-          ))}</div>
+      <div ref={viewport} id="viewport" className="viewport" role="group" tabIndex={0} aria-label="Interactive globe" aria-describedby="map-help"
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        <div id="layer" className="layer" style={{ transform: `scale(${scale})` }}>
+          <WorldMap era={era} rotation={rotation} scale={scale} ariaLabel={round.mapLabel} />
+          <div id="markers" aria-hidden="true">{result && round.clues.map((clue, i) => {
+            const pos = toPercent(rotation, clue.lng, clue.lat);
+            return <span key={clue.title} className="pin" style={{
+              left: `${pos.x}%`, top: `${pos.y}%`,
+              width: `${18 / scale}px`, height: `${18 / scale}px`,
+              fontSize: `${10 / scale}px`,
+              boxShadow: `0 0 0 ${1.5 / scale}px rgba(26, 26, 24, 0.2)`,
+            }}>{i + 1}</span>;
+          })}</div>
         </div>
       </div>
       <figcaption>
-        <span>Reconstructed map</span>
-        <div className="zoom" aria-label="Map controls" role="group">
-          <Button variant="ghost" aria-label="Zoom out" onClick={() => mapView.current?.zoomOut()}>−</Button>
-          <Button variant="ghost" aria-label="Zoom in" onClick={() => mapView.current?.zoomIn()}>+</Button>
-          <Button variant="ghost" aria-label="Fit map" onClick={() => mapView.current?.reset()}>Fit</Button>
-        </div>
+        <span className="map-note">International borders shown · simplified</span>
       </figcaption>
-      <p id="map-help" className="sr-only">Drag or use the arrow keys to pan. Pinch or use the plus and minus keys to zoom.</p>
+      <p id="map-help" className="sr-only">Drag to rotate the globe. Scroll or pinch to zoom.</p>
     </figure>
 
     {result ? <section id="result" aria-labelledby="result-title">
@@ -105,33 +179,36 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
           <strong>{clue.title}</strong><p>{clue.description}</p>
           <a href={clue.sourceUrl} target="_blank" rel="noopener noreferrer">{clue.source}</a><br />
           <Button variant="ghost" className="quiet" aria-label={`Find on map: ${clue.title}`} onClick={() => {
-            mapView.current?.focus(clue.x, clue.y);
+            setRotation([-clue.lng, -clue.lat]);
             viewport.current?.focus();
           }}>Find on map</Button>
         </li>)}
       </ol>
       <Button className="primary" onClick={() => onNext(result.correct)}>{last ? 'See results' : 'Next map'}</Button>
-    </section> : <form id="guess" noValidate onSubmit={submit} onInput={() => setError(null)}>
-      <fieldset>
-        <legend>When is this map set?</legend>
+    </section> : <form id="guess" onSubmit={submit}>
+      <div className="guess-card" role="group" aria-labelledby="guess-label">
+        <div id="guess-label" className="guess-label">When is this map set?</div>
         <ToggleGroup type="single" value={mode} onValueChange={(value: string) => {
-          if (value === 'year' || value === 'range') { setMode(value); setError(null); }
+          if (value === 'year' || value === 'range') setMode(value);
         }} className="mode" aria-label="Guess format">
           <ToggleGroupItem value="year">Year</ToggleGroupItem>
-          <ToggleGroupItem value="range">Year range</ToggleGroupItem>
+          <ToggleGroupItem value="range">Decade</ToggleGroupItem>
         </ToggleGroup>
-        <div className="fields">
-          {fields.map(([field, label]) => {
-            const visible = (field === 'year') === (mode === 'year');
-            return <label key={field} hidden={!visible}>{label}
-              <Input name={field} id={field} disabled={!visible} inputMode="numeric" maxLength={4} autoComplete="off" placeholder="YYYY"
-                aria-invalid={error?.field === field || undefined} aria-describedby={error?.field === field ? 'error' : undefined} />
-            </label>;
-          })}
-        </div>
-        <p id="error" className="error" role="alert">{error?.message}</p>
+        {mode === 'year' ? (
+          <div className="stepper">
+            <button type="button" className="step" aria-label="Previous year" onClick={() => setYear(y => Math.max(1, y - 1))}>−</button>
+            <span className="year-display">{year}</span>
+            <button type="button" className="step" aria-label="Next year" onClick={() => setYear(y => Math.min(2100, y + 1))}>+</button>
+          </div>
+        ) : (
+          <div className="slider">
+            <span className="range-display">{rangeStart} – {rangeStart + 10}</span>
+            <input type="range" min={1800} max={2015} value={rangeStart} onChange={e => setRangeStart(Number(e.target.value))} aria-label="Starting year" />
+            <span className="range-ticks"><span>1800</span><span>1950</span><span>2015</span></span>
+          </div>
+        )}
         <Button className="primary" type="submit">Lock in guess</Button>
-      </fieldset>
+      </div>
       <Button variant="ghost" className="quiet" aria-expanded={hint} aria-controls="hint" onClick={() => setHint(!hint)}>{hint ? 'Hide hint' : 'Show hint'}</Button>
       <p id="hint" hidden={!hint}>{round.hint}</p>
     </form>}
@@ -150,12 +227,10 @@ export function App() {
 
   return <main className="app">
     <header className="masthead">
-      <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" opacity=".45"/><path d="m26 10-4 12-8 8 4-12Z" fill="none" stroke="currentColor" strokeLinejoin="round"/><path d="m26 10-4 12-4-4Z" fill="currentColor"/></svg>
-      <span>Historical map puzzle</span>
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" opacity=".45"/><path d="m26 10-4 12-8 8 4-12Z" fill="none" stroke="currentColor" strokeLinejoin="round"/><path d="m26 10-4 12-4-4Z" fill="currentColor"/></svg>
+      <span>Date the Globe</span>
       <span className="round" id="round">{finished ? 'Finished' : `Map ${index + 1} of ${rounds.length}`}</span>
     </header>
-    <h1>Date the Globe</h1>
-    <p className="intro">Use borders and place names to guess when this map’s world existed.</p>
     {finished ? <section id="summary" aria-labelledby="summary-title">
       <h2 ref={summaryTitle} id="summary-title" tabIndex={-1}>All maps dated</h2>
       <p id="score">You dated {hits} of {rounds.length} maps correctly.</p>
