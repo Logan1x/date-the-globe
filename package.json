@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "test": "node --test *.test.js"
+    "preview": "npm run build && wrangler dev",
+    "test": "node --test *.test.js",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
@@ -20,6 +21,7 @@
     "topojson-client": "^3.1.0"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/d3-geo": "^3.1.1",
     "@types/geojson": "^7946.0.16",
@@ -31,6 +33,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.3.8"
+    "vite": "^8.3.8",
+    "wrangler": "^4.166.0"
   }
 }
