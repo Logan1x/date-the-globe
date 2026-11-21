@@ -201,7 +201,8 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
         </div>
       </div>
       <figcaption>
-        <span className="map-note">{revealedCountry ? `Inspecting: ${revealedCountry}` : 'Tap a country to read its name'}</span>
+        <span>{revealedCountry ? `Inspecting: ${revealedCountry}` : 'Tap a country to read its name'}</span>
+        <span className="map-note">International borders shown · simplified</span>
       </figcaption>
       <p id="map-help" className="sr-only">Drag to rotate the globe. Scroll or pinch to zoom. Tap a country to reveal its name.</p>
     </figure>
