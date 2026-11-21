@@ -1,6 +1,9 @@
 {
   "name": "date-the-globe",
   "compatibility_date": "2026-11-21",
+  "routes": [
+    { "pattern": "globe.khushal.work", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
