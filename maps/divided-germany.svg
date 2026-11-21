@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Schematic parchment map of a Germany split into two states, with the city of Berlin divided by a wall">
+  <defs>
+    <pattern id="sea3" width="46" height="20" patternUnits="userSpaceOnUse">
+      <path d="M0 10 q11 -6 23 0 t23 0" fill="none" stroke="#d6c79f" stroke-width="1"/>
+    </pattern>
+    <style>
+      .lbl rect{fill:#fffaf0;stroke:#6b5330;stroke-width:1.3;rx:5}
+      .lbl text{font-family:Georgia,serif;font-weight:700;font-size:15px;fill:#3a2a12;text-anchor:middle;dominant-baseline:middle}
+      .water{font-family:Georgia,serif;font-style:italic;font-size:13px;fill:#5b7a82;text-anchor:middle;letter-spacing:1.5px}
+      .title{font-family:Georgia,serif;fill:#5a3d18;text-anchor:middle}
+    </style>
+  </defs>
+
+  <!-- paper & sea -->
+  <rect width="640" height="400" fill="#f3e9d2"/>
+  <rect width="640" height="400" fill="url(#sea3)" opacity="0.5"/>
+  <rect x="12" y="12" width="616" height="376" fill="none" stroke="#6b5330" stroke-width="3"/>
+  <rect x="18" y="18" width="604" height="364" fill="none" stroke="#6b5330" stroke-width="1"/>
+
+  <!-- NEIGHBOURS -->
+  <path d="M150 158 L198 154 L200 216 L154 220 Z" fill="#e3d3aa" stroke="#5c4626" stroke-width="1.6"/>
+  <path d="M382 120 L470 112 L476 210 L385 205 Z" fill="#e3d3aa" stroke="#5c4626" stroke-width="1.6"/>
+  <path d="M302 240 L392 235 L396 286 L306 290 Z" fill="#e3d3aa" stroke="#5c4626" stroke-width="1.6"/>
+  <path d="M172 92 L202 94 L204 122 L176 122 Z" fill="#e3d3aa" stroke="#5c4626" stroke-width="1.4"/>
+  <path d="M268 70 L312 68 L314 94 L270 96 Z" fill="#e3d3aa" stroke="#5c4626" stroke-width="1.4"/>
+
+  <!-- WEST GERMANY -->
+  <path d="M200 120 L292 112 L298 205 L250 238 L205 208 Z" fill="#e0a83f" stroke="#8a5a1f" stroke-width="2.2"/>
+  <!-- EAST GERMANY -->
+  <path d="M298 112 L372 120 L382 200 L335 228 L298 205 Z" fill="#9cae9f" stroke="#3f5649" stroke-width="2.2"/>
+  <!-- inner German border -->
+  <path d="M298 112 L298 205" fill="none" stroke="#3d2a16" stroke-width="2.4" stroke-dasharray="7 5"/>
+
+  <!-- BERLIN, divided by the Wall -->
+  <rect x="318" y="128" width="52" height="38" fill="#9cae9f" stroke="#3f5649" stroke-width="2"/>
+  <rect x="318" y="128" width="26" height="38" fill="#e0a83f"/>
+  <path d="M344 126 L344 168" fill="none" stroke="#a8322a" stroke-width="4"/>
+  <text x="331" y="152" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#3a2a12" text-anchor="middle">W</text>
+  <text x="357" y="152" font-family="Georgia,serif" font-size="13" font-weight="700" fill="#203029" text-anchor="middle">E</text>
+
+  <g class="lbl">
+    <rect x="309" y="106" width="70" height="22"/><text x="344" y="118" style="font-size:13px">BERLIN</text>
+    <rect x="197" y="156" width="106" height="46"/>
+    <text x="250" y="173">WEST</text><text x="250" y="193">GERMANY</text>
+    <rect x="303" y="196" width="106" height="46"/>
+    <text x="356" y="213">EAST</text><text x="356" y="233">GERMANY</text>
+    <rect x="145" y="176" width="62" height="25"/><text x="176" y="189">FRANCE</text>
+    <rect x="416" y="156" width="64" height="25"/><text x="448" y="169">POLAND</text>
+    <rect x="316" y="256" width="106" height="25"/>
+    <text x="369" y="269" style="font-size:12.5px">CZECHOSLOVAKIA</text>
+    <rect x="150" y="106" width="86" height="23"/>
+    <text x="193" y="118" style="font-size:11.5px">NETHERLANDS</text>
+    <rect x="272" y="48" width="60" height="23"/>
+    <text x="302" y="60" style="font-size:11.5px">DENMARK</text>
+  </g>
+
+  <!-- THE WALL callout -->
+  <path d="M284 96 L342 128" fill="none" stroke="#a8322a" stroke-width="1.4"/>
+  <rect x="210" y="76" width="74" height="22" fill="#fffaf0" stroke="#a8322a" stroke-width="1.3" rx="5"/>
+  <text x="247" y="88" font-family="Georgia,serif" font-size="12.5" font-weight="700" fill="#a8322a" text-anchor="middle" dominant-baseline="middle">THE WALL</text>
+
+  <text class="water" x="95" y="152">NORTH SEA</text>
+  <text class="water" x="440" y="86">BALTIC SEA</text>
+
+  <!-- TITLE CARTOUCHE -->
+  <rect x="28" y="30" width="212" height="44" fill="#fffaf0" stroke="#6b5330" stroke-width="1.6" rx="4"/>
+  <text class="title" x="134" y="48" style="font-size:14px;font-weight:700;letter-spacing:1px">ATLAS OF NATIONS</text>
+  <text class="title" x="134" y="64" style="font-size:12px;font-style:italic">A Nation Divided</text>
+
+  <!-- COMPASS ROSE -->
+  <g transform="translate(80,342)" stroke="#8a5a1f" fill="none">
+    <circle r="26" stroke-width="1.2"/><circle r="20" stroke-width="0.8"/>
+    <path d="M0 -24 L5 -6 L0 0 L-5 -6 Z" fill="#8a5a1f"/>
+    <path d="M0 24 L5 6 L0 0 L-5 6 Z" fill="#8a5a1f"/>
+    <path d="M-24 0 L-6 -5 L0 0 L-6 5 Z" fill="#8a5a1f"/>
+    <path d="M24 0 L6 -5 L0 0 L6 5 Z" fill="#8a5a1f"/>
+    <text x="0" y="-30" class="title" style="font-size:12px;font-weight:700">N</text>
+  </g>
+
+  <g fill="#8a5a1f">
+    <path d="M18 18 l8 0 l-8 8 Z"/><path d="M622 18 l-8 0 l8 8 Z"/>
+    <path d="M18 382 l8 0 l-8 -8 Z"/><path d="M622 382 l-8 0 l8 -8 Z"/>
+  </g>
+</svg>
