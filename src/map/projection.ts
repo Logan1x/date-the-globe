@@ -77,7 +77,7 @@ export function labelAnchor(geometry: unknown): [number, number] {
   return [x, y];
 }
 
-/** Project a geographic point to a percentage (0–100) of the globe's square. */
+/** Project a geographic point to a percentage (0 to 100) of the globe's square. */
 export function toPercent(rotation: Rotation, lng: number, lat: number): { x: number; y: number } {
   const { projection } = createProjection(rotation);
   const p = projection([lng, lat]);

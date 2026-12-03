@@ -22,14 +22,14 @@ function scoreGuess(guess: Guess, round: Round) {
   let feedback: string;
   if (score.correct) {
     feedback = round.start === round.end
-      ? `Spot on — ${round.start}.`
-      : `Spot on — this world is from ${round.start}–${round.end}.`;
+      ? `Spot on. The year is ${round.start}.`
+      : `Spot on. This world is from ${round.start}–${round.end}.`;
   } else if ('year' in guess) {
     const off = score.offset ?? 0;
     const years = Math.abs(off);
     feedback = off < 0
-      ? `Too early — the answer is later than ${guess.year}. You were ${plural(years, 'year')} before the window.`
-      : `Too late — the answer is earlier than ${guess.year}. You were ${plural(years, 'year')} after the window.`;
+      ? `Too early. The answer is later than ${guess.year}. You were ${plural(years, 'year')} before the window.`
+      : `Too late. The answer is earlier than ${guess.year}. You were ${plural(years, 'year')} after the window.`;
   } else {
     feedback = `Your decade was ${describeOffset(score.startOffset ?? 0)} at the start and ${describeOffset(score.endOffset ?? 0)} at the end.`;
   }
@@ -202,13 +202,13 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
       </div>
       <figcaption>
         <span>{revealedCountry ? `Inspecting: ${revealedCountry}` : 'Tap a country to read its name'}</span>
-        <span className="map-note">International borders shown · simplified</span>
+        <span className="map-note">International borders shown, simplified</span>
       </figcaption>
       <p id="map-help" className="sr-only">Drag to rotate the globe. Scroll or pinch to zoom. Tap a country to reveal its name.</p>
     </figure>
 
     {result ? <section id="result" aria-labelledby="result-title">
-      <p id="verdict" className="eyebrow">{result.correct ? 'You got it' : 'Here’s the date range'}</p>
+      <p id="verdict" className="eyebrow">{result.correct ? 'You got it' : "Here's the date range"}</p>
       <h2 ref={resultTitle} id="result-title" tabIndex={-1}>{round.start === round.end ? round.start : `${round.start}–${round.end}`}</h2>
       <p id="feedback">{result.feedback}</p>
       <p className="clues-heading">What gave it away</p>

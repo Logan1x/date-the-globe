@@ -16,10 +16,10 @@ export const rounds = [
       {
         title: 'A single Germany',
         description:
-          'Germany is drawn as one country with Berlin as its capital — no separate East and West states. Germany was formally reunited on 3 October 1990.',
+          'Germany is drawn as one country, with Berlin as its capital. East Germany and West Germany are not separate states on this map. Germany was formally reunited on 3 October 1990.',
         lng: 10.4,
         lat: 51.0,
-        source: 'Wikipedia — German reunification',
+        source: 'Wikipedia: German reunification',
         sourceUrl: 'https://en.wikipedia.org/wiki/German_reunification',
       },
       {
@@ -28,7 +28,7 @@ export const rounds = [
           'The vast eastern state is labelled U.S.S.R. as one country. The Soviet Union was dissolved in December 1991, so its presence here places the map before then.',
         lng: 37.6,
         lat: 55.75,
-        source: 'Wikipedia — Dissolution of the Soviet Union',
+        source: 'Wikipedia: Dissolution of the Soviet Union',
         sourceUrl: 'https://en.wikipedia.org/wiki/Dissolution_of_the_Soviet_Union',
       },
       {
@@ -37,7 +37,7 @@ export const rounds = [
           'Berlin is marked as the capital of the one Germany, consistent with a reunited country rather than a city split by a wall.',
         lng: 13.405,
         lat: 52.52,
-        source: 'Wikipedia — Berlin',
+        source: 'Wikipedia: Berlin',
         sourceUrl: 'https://en.wikipedia.org/wiki/Berlin',
       },
       {
@@ -46,7 +46,7 @@ export const rounds = [
           'Yugoslavia appears as a single country in the Balkans, another state still united in this brief period before its breakup in the 1990s.',
         lng: 20.0,
         lat: 44.0,
-        source: 'Wikipedia — Yugoslavia',
+        source: 'Wikipedia: Yugoslavia',
         sourceUrl: 'https://en.wikipedia.org/wiki/Yugoslavia',
       },
     ],
@@ -55,10 +55,10 @@ export const rounds = [
     era: 'india-pakistan',
     difficulty: 'easy',
     mapLabel:
-      'A world map of the Indian subcontinent after partition: India whole, and Pakistan shown as two wings — west and east — with the eastern wing labelled East Pakistan.',
+      'A world map of the Indian subcontinent after partition: India whole, and Pakistan shown as two wings, west and east, with the eastern wing labelled East Pakistan.',
     start: 1947,
     end: 1971,
-    hint: 'Look at the country drawn in two pieces. Its eastern wing has a different name today — when did it stop being called that?',
+    hint: 'Look at the country drawn in two pieces. Its eastern wing has a different name today. When did it stop being called that?',
     clues: [
       {
         title: 'A country in two wings',
@@ -66,16 +66,16 @@ export const rounds = [
           'Pakistan is drawn as two separated territories, a western and an eastern wing, created by the 1947 partition of British India.',
         lng: 69.0,
         lat: 27.0,
-        source: 'Encyclopaedia Britannica — Partition of India',
+        source: 'Encyclopaedia Britannica: Partition of India',
         sourceUrl: 'https://www.britannica.com/event/Partition-of-India',
       },
       {
-        title: 'East Pakistan, not Bangladesh',
+        title: 'East Pakistan',
         description:
           'The eastern wing is labelled East Pakistan. It became the independent country of Bangladesh in 1971, so this label fixes the map before that year.',
         lng: 90.4,
         lat: 23.8,
-        source: 'Wikipedia — Bangladesh Liberation War',
+        source: 'Wikipedia: Bangladesh Liberation War',
         sourceUrl: 'https://en.wikipedia.org/wiki/Bangladesh_Liberation_War',
       },
       {
@@ -84,16 +84,16 @@ export const rounds = [
           'India is shown as a single independent country, which it became at the same 1947 partition that created Pakistan.',
         lng: 79.0,
         lat: 22.0,
-        source: 'Wikipedia — Partition of India',
+        source: 'Wikipedia: Partition of India',
         sourceUrl: 'https://en.wikipedia.org/wiki/Partition_of_India',
       },
       {
         title: 'The eastern city: Dacca',
         description:
-          'The eastern wing’s city is marked Dacca, the name used under Pakistan before the region became Bangladesh.',
+          "The eastern wing's city is marked Dacca, the name used under Pakistan before the region became Bangladesh.",
         lng: 90.4,
         lat: 23.8,
-        source: 'Encyclopaedia Britannica — Dhaka (Dacca)',
+        source: 'Encyclopaedia Britannica: Dhaka (Dacca)',
         sourceUrl: 'https://www.britannica.com/place/Dhaka',
       },
     ],
@@ -113,7 +113,7 @@ export const rounds = [
           'Germany is split into West Germany and East Germany, two separate states that existed from 1949 until reunification in 1990.',
         lng: 10.4,
         lat: 51.0,
-        source: 'Wikipedia — East Germany',
+        source: 'Wikipedia: East Germany',
         sourceUrl: 'https://en.wikipedia.org/wiki/East_Germany',
       },
       {
@@ -122,7 +122,7 @@ export const rounds = [
           'Berlin is divided by a wall. The Berlin Wall stood from August 1961 until it fell in November 1989, which narrows the possible dates to those years.',
         lng: 13.405,
         lat: 52.52,
-        source: 'Wikipedia — Fall of the Berlin Wall',
+        source: 'Wikipedia: Fall of the Berlin Wall',
         sourceUrl: 'https://en.wikipedia.org/wiki/Fall_of_the_Berlin_Wall',
       },
       {
@@ -131,7 +131,7 @@ export const rounds = [
           'The boxed city shows West Berlin and East Berlin as separate halves, a situation that began when the wall went up in 1961.',
         lng: 13.405,
         lat: 52.52,
-        source: 'Wikipedia — Berlin Wall',
+        source: 'Wikipedia: Berlin Wall',
         sourceUrl: 'https://en.wikipedia.org/wiki/Berlin_Wall',
       },
       {
@@ -140,7 +140,7 @@ export const rounds = [
           'Czechoslovakia appears as one country to the south, another state of the era that was still united at the time.',
         lng: 15.5,
         lat: 49.8,
-        source: 'Wikipedia — Czechoslovakia',
+        source: 'Wikipedia: Czechoslovakia',
         sourceUrl: 'https://en.wikipedia.org/wiki/Czechoslovakia',
       },
     ],
@@ -160,7 +160,7 @@ export const rounds = [
           'The country now called Benin was named Dahomey until 30 November 1975.',
         lng: 2.3,
         lat: 9.3,
-        source: 'Wikipedia — Benin',
+        source: 'Wikipedia: Benin',
         sourceUrl: 'https://en.wikipedia.org/wiki/Benin',
       },
       {
@@ -169,7 +169,7 @@ export const rounds = [
           'Burkina Faso was called Upper Volta until 1984.',
         lng: -1.5,
         lat: 12.3,
-        source: 'Wikipedia — Burkina Faso',
+        source: 'Wikipedia: Burkina Faso',
         sourceUrl: 'https://en.wikipedia.org/wiki/Burkina_Faso',
       },
       {
@@ -178,7 +178,7 @@ export const rounds = [
           'The Democratic Republic of the Congo was named Zaire from 1971 until 1997.',
         lng: 22.0,
         lat: -3.0,
-        source: 'Wikipedia — Zaire',
+        source: 'Wikipedia: Zaire',
         sourceUrl: 'https://en.wikipedia.org/wiki/Zaire',
       },
     ],
@@ -187,7 +187,7 @@ export const rounds = [
     era: 'rhodesia',
     difficulty: 'hard',
     mapLabel:
-      'A world map of southern Africa showing Rhodesia and South West Africa — older names for Zimbabwe and Namibia.',
+      'A world map of southern Africa showing Rhodesia and South West Africa, older names for Zimbabwe and Namibia.',
     start: 1965,
     end: 1979,
     hint: 'One of these states declared independence on its own in 1965 under a name it kept for just over a decade.',
@@ -198,7 +198,7 @@ export const rounds = [
           'The country now called Zimbabwe was Rhodesia from 1965, when it declared independence, until it became Zimbabwe in 1980.',
         lng: 29.0,
         lat: -19.0,
-        source: 'Wikipedia — Rhodesia',
+        source: 'Wikipedia: Rhodesia',
         sourceUrl: 'https://en.wikipedia.org/wiki/Rhodesia',
       },
       {
@@ -207,7 +207,7 @@ export const rounds = [
           'Namibia was administered as South West Africa until it became independent in 1990.',
         lng: 17.0,
         lat: -22.0,
-        source: 'Wikipedia — South West Africa',
+        source: 'Wikipedia: South West Africa',
         sourceUrl: 'https://en.wikipedia.org/wiki/South_West_Africa',
       },
     ],
@@ -216,7 +216,7 @@ export const rounds = [
     era: 'ceylon-burma',
     difficulty: 'hard',
     mapLabel:
-      'A world map of South Asia showing Ceylon and Burma — older names for Sri Lanka and Myanmar.',
+      'A world map of South Asia showing Ceylon and Burma, older names for Sri Lanka and Myanmar.',
     start: 1948,
     end: 1972,
     hint: 'Two countries here kept their colonial-era names into the second half of the twentieth century. When did the first change?',
@@ -227,7 +227,7 @@ export const rounds = [
           'Sri Lanka was called Ceylon until it changed its name in 1972.',
         lng: 80.7,
         lat: 7.5,
-        source: 'Wikipedia — Sri Lanka',
+        source: 'Wikipedia: Sri Lanka',
         sourceUrl: 'https://en.wikipedia.org/wiki/Sri_Lanka',
       },
       {
@@ -236,7 +236,7 @@ export const rounds = [
           'Myanmar was known as Burma until 1989.',
         lng: 96.0,
         lat: 21.0,
-        source: 'Wikipedia — Myanmar',
+        source: 'Wikipedia: Myanmar',
         sourceUrl: 'https://en.wikipedia.org/wiki/Myanmar',
       },
     ],

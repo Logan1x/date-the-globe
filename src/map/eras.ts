@@ -38,7 +38,7 @@ const westGermany = germanySplit.features.find((f) => f.properties.name === 'Wes
 export const eras: Era[] = [
   {
     id: 'europe-ussr',
-    label: '1990–91 · a reunited Germany, a dissolving USSR',
+    label: '1990–91, a reunited Germany and a dissolving USSR',
     regions: [
       { name: 'Soviet Union', color: '#c8553d', merge: USSR },
       { name: 'Yugoslavia', color: '#7fb069', merge: YUGOSLAVIA },
@@ -48,7 +48,7 @@ export const eras: Era[] = [
   },
   {
     id: 'india-pakistan',
-    label: '1947–71 · a Pakistan in two wings',
+    label: '1947–71, a Pakistan in two wings',
     regions: [
       { name: 'India', color: '#f1ca7d', merge: ['India'] },
       { name: 'West Pakistan', color: '#c8553d', merge: ['Pakistan'] },
@@ -57,7 +57,7 @@ export const eras: Era[] = [
   },
   {
     id: 'divided-germany',
-    label: '1961–89 · Germany split by the Wall',
+    label: '1961–89, Germany split by the Wall',
     regions: [
       { name: 'East Germany', color: '#4f9da6', geometry: eastGermany, label: [13.8, 53.2] },
       { name: 'West Germany', color: '#f1ca7d', geometry: westGermany, label: [7.0, 47.6] },
@@ -69,7 +69,7 @@ export const eras: Era[] = [
   },
   {
     id: 'africa-1970s',
-    label: '1971–75 · old names in Africa',
+    label: '1971–75, old names in Africa',
     regions: [
       { name: 'Dahomey', color: '#c8553d', merge: ['Benin'] },
       { name: 'Upper Volta', color: '#7fb069', merge: ['Burkina Faso'] },
@@ -78,7 +78,7 @@ export const eras: Era[] = [
   },
   {
     id: 'rhodesia',
-    label: '1965–79 · Rhodesia and South West Africa',
+    label: '1965–79, Rhodesia and South West Africa',
     regions: [
       { name: 'Rhodesia', color: '#c8553d', merge: ['Zimbabwe'] },
       { name: 'South West Africa', color: '#7fb069', merge: ['Namibia'] },
@@ -86,7 +86,7 @@ export const eras: Era[] = [
   },
   {
     id: 'ceylon-burma',
-    label: '1948–72 · Ceylon and Burma',
+    label: '1948–72, Ceylon and Burma',
     regions: [
       { name: 'Ceylon', color: '#c8553d', merge: ['Sri Lanka'] },
       { name: 'Burma', color: '#7fb069', merge: ['Myanmar'] },

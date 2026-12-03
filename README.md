@@ -1,6 +1,6 @@
 # Date the Globe
 
-A mobile-first browser game about dating maps from their borders and labels. Each puzzle shows the whole world as a real vector map, with the borders redrawn for that era — a reunited Germany and a dissolving USSR, a Pakistan in two wings, a Germany split by the Wall. The answer is the era shown, not the date a map was made.
+A mobile-first browser game. You date a world map from its borders and labels. Each puzzle shows the whole world as a vector map, with the borders redrawn for that era. You might see a reunited Germany beside a Soviet Union that is still whole, Pakistan in two wings, or Germany split by the Wall. You date the era those borders belong to.
 
 Built with Vite, React, TypeScript, Tailwind CSS, and shadcn/ui, drawing Natural Earth geography with d3-geo. No account or backend required.
 
