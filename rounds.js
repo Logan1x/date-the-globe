@@ -213,6 +213,120 @@ export const rounds = [
     ],
   },
   {
+    era: 'british-raj',
+    difficulty: 'easy',
+    mapLabel:
+      'A world map of South Asia showing British India as one territory, with Ceylon to its south.',
+    start: 1858,
+    end: 1947,
+    hint: 'One administration ruled this whole subcontinent as a single territory for about ninety years, ending just after the Second World War.',
+    clues: [
+      {
+        title: 'British India, one territory',
+        description:
+          'India, Pakistan and Bangladesh are drawn as a single highlighted region. This was British India, under Crown rule from 1858 until partition in 1947.',
+        lng: 79.0,
+        lat: 22.0,
+        source: 'Wikipedia: British Raj',
+        sourceUrl: 'https://en.wikipedia.org/wiki/British_Raj',
+      },
+      {
+        title: 'Ceylon, administered separately',
+        description:
+          'Sri Lanka appears as Ceylon, a crown colony governed apart from British India rather than as part of it.',
+        lng: 80.7,
+        lat: 7.5,
+        source: 'Wikipedia: British Ceylon',
+        sourceUrl: 'https://en.wikipedia.org/wiki/British_Ceylon',
+      },
+      {
+        title: 'No Pakistan or Bangladesh yet',
+        description:
+          'The lands that later became Pakistan and Bangladesh are still inside the single Indian territory, which ended with the 1947 partition.',
+        lng: 69.0,
+        lat: 27.0,
+        source: 'Wikipedia: Partition of India',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Partition_of_India',
+      },
+    ],
+  },
+  {
+    era: 'interwar-europe',
+    difficulty: 'medium',
+    mapLabel:
+      'A world map of Europe between the wars: Czechoslovakia, Yugoslavia and Poland each drawn as a single country.',
+    start: 1918,
+    end: 1939,
+    hint: 'Three central European states were founded at the end of one world war and swallowed at the start of the next.',
+    clues: [
+      {
+        title: 'Czechoslovakia, one country',
+        description:
+          'Czechia and Slovakia are merged into one state. Czechoslovakia was founded in 1918 out of Austria-Hungary and was broken up by Nazi Germany in 1938–39.',
+        lng: 15.5,
+        lat: 49.8,
+        source: 'Wikipedia: Czechoslovakia',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Czechoslovakia',
+      },
+      {
+        title: 'The Kingdom of Yugoslavia',
+        description:
+          'The western Balkans form one country: the state created in 1918 from the South Slavic lands of the collapsed Austro-Hungarian Empire.',
+        lng: 20.0,
+        lat: 44.0,
+        source: 'Wikipedia: Kingdom of Yugoslavia',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Kingdom_of_Yugoslavia',
+      },
+      {
+        title: 'Poland, back on the map',
+        description:
+          'Poland appears as a single state again after 1918, when it regained independence after more than a century divided between Russia, Prussia and Austria.',
+        lng: 19.0,
+        lat: 52.0,
+        source: 'Wikipedia: Second Polish Republic',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Second_Polish_Republic',
+      },
+    ],
+  },
+  {
+    era: 'africa-1960s',
+    difficulty: 'hard',
+    mapLabel:
+      'A world map of southern and eastern Africa showing Tanganyika, Nyasaland and Northern Rhodesia.',
+    start: 1961,
+    end: 1964,
+    hint: 'Three colonial names disappear within a few years of each other in the early 1960s. When were all three still in use?',
+    clues: [
+      {
+        title: 'Tanganyika',
+        description:
+          'Tanzania is labelled Tanganyika, its name from independence in 1961 until it united with Zanzibar to form Tanzania in 1964.',
+        lng: 35.0,
+        lat: -6.0,
+        source: 'Wikipedia: Tanganyika',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Tanganyika',
+      },
+      {
+        title: 'Nyasaland',
+        description:
+          'Malawi is labelled Nyasaland, its colonial name until independence in July 1964.',
+        lng: 34.0,
+        lat: -13.0,
+        source: 'Wikipedia: Nyasaland',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Nyasaland',
+      },
+      {
+        title: 'Northern Rhodesia',
+        description:
+          'Zambia is labelled Northern Rhodesia, which it was until independence in October 1964.',
+        lng: 27.0,
+        lat: -15.0,
+        source: 'Wikipedia: Northern Rhodesia',
+        sourceUrl: 'https://en.wikipedia.org/wiki/Northern_Rhodesia',
+      },
+    ],
+  },
+  {
     era: 'ceylon-burma',
     difficulty: 'hard',
     mapLabel:

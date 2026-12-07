@@ -92,6 +92,32 @@ export const eras: Era[] = [
       { name: 'Burma', color: '#7fb069', merge: ['Myanmar'] },
     ],
   },
+  {
+    id: 'british-raj',
+    label: '1858–1947, British India',
+    regions: [
+      { name: 'British India', color: '#c8553d', merge: ['India', 'Pakistan', 'Bangladesh'] },
+      { name: 'Ceylon', color: '#7fb069', merge: ['Sri Lanka'] },
+    ],
+  },
+  {
+    id: 'interwar-europe',
+    label: '1918–39, interwar Europe',
+    regions: [
+      { name: 'Czechoslovakia', color: '#4f9da6', merge: CZECHOSLOVAKIA },
+      { name: 'Yugoslavia', color: '#7fb069', merge: YUGOSLAVIA },
+      { name: 'Poland', color: '#c8553d', merge: ['Poland'] },
+    ],
+  },
+  {
+    id: 'africa-1960s',
+    label: '1961–64, Tanganyika, Nyasaland and Northern Rhodesia',
+    regions: [
+      { name: 'Tanganyika', color: '#c8553d', merge: ['Tanzania'] },
+      { name: 'Nyasaland', color: '#7fb069', merge: ['Malawi'] },
+      { name: 'Northern Rhodesia', color: '#5a7d9a', merge: ['Zambia'] },
+    ],
+  },
 ];
 
 export function eraById(id: string): Era | undefined {
