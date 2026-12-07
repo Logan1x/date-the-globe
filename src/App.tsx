@@ -66,6 +66,7 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
   });
   const [revealedCountry, setRevealedCountry] = useState<string | null>(null);
   const [revealedClues, setRevealedClues] = useState(0);
+  const [showHint, setShowHint] = useState(false);
   const era = eraById(round.era) ?? eras[0];
 
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -265,11 +266,16 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
         <Button className="primary" type="submit">Lock in guess</Button>
       </div>
       <div className="help-row">
+        <Button variant="ghost" className="quiet" type="button" disabled={showHint} aria-expanded={showHint}
+          aria-controls="hint" onClick={() => setShowHint(true)}>
+          {showHint ? 'Hint shown' : 'Give me a hint'}
+        </Button>
         <Button variant="ghost" className="quiet" type="button" disabled={revealedClues >= round.clues.length}
           onClick={() => setRevealedClues((n) => Math.min(round.clues.length, n + 1))}>
           {revealedClues >= round.clues.length ? 'All clues shown' : `Reveal a clue (${revealedClues}/${round.clues.length})`}
         </Button>
       </div>
+      {showHint && <p id="hint">{round.hint}</p>}
     </form>}
   </section>;
 }

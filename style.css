@@ -74,7 +74,7 @@ button:active { filter: brightness(.92); }
 .clues-heading { font-weight: 700; font-size: .78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 14px 0 4px; }
 .clue-chips { list-style: none; padding: 0; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .clue-chips li { background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 11px; font-size: .78rem; color: var(--ink); }
-.help-row { display: flex; justify-content: center; margin-top: 6px; }
+.help-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; }
 .mode { display: flex; width: 100%; padding: 3px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); margin-bottom: 18px; }
 .mode button { flex: 1; color: var(--muted); font-size: .9rem; border-radius: 9px; }
 .mode button[data-state="on"] { background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
@@ -93,7 +93,7 @@ button:active { filter: brightness(.92); }
 
 .primary { background: var(--accent); color: #ffffff; width: 100%; min-block-size: 50px; font-weight: 700; margin-top: 18px; border-radius: 14px; }
 .quiet { color: var(--accent); padding-inline: 12px; margin-inline-start: -12px; font-weight: 600; }
-#hint { margin: 0; color: var(--muted); }
+#hint { margin: 6px 4px 0; color: var(--muted); font-size: .9rem; text-align: center; }
 #share-text { display: block; width: 100%; resize: none; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--ink); font-size: .85rem; line-height: 1.5; }
 .eyebrow { margin: 0 0 5px; color: var(--accent); font-size: .85rem; font-weight: 700; }
 #feedback { color: var(--muted); margin: 8px 0 12px; }
