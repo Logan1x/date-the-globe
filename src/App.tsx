@@ -164,6 +164,21 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
     }
   }
 
+  function onKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    const [lng, lat] = rotation;
+    let next: Rotation | null = null;
+    if (e.key === 'ArrowLeft') next = [lng - 15, lat];
+    else if (e.key === 'ArrowRight') next = [lng + 15, lat];
+    else if (e.key === 'ArrowUp') next = [lng, Math.min(90, lat + 10)];
+    else if (e.key === 'ArrowDown') next = [lng, Math.max(-90, lat - 10)];
+    else if (e.key === '+' || e.key === '=') setScale(s => Math.min(8, s * 1.25));
+    else if (e.key === '-' || e.key === '_') setScale(s => Math.max(1, s / 1.25));
+    else return;
+    e.preventDefault();
+    stopAnimation();
+    if (next) setRotation(next);
+  }
+
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
@@ -193,7 +208,9 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
   return <section aria-label="Map puzzle">
     <figure className="chart">
       <div ref={viewport} id="viewport" className="viewport" role="group" tabIndex={0} aria-label="Interactive globe" aria-describedby="map-help"
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}>
+        aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown + -"
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
+        onKeyDown={onKeyDown}>
         <div id="layer" className="layer" style={{ transform: `scale(${scale})` }}>
           <WorldMap era={era} rotation={rotation} scale={scale} revealed={revealedCountry} ariaLabel={round.mapLabel} />
           <div id="markers" aria-hidden="true">{result && round.clues.map((clue, i) => {
@@ -211,7 +228,7 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
         <span>{revealedCountry ? `Inspecting: ${revealedCountry}` : 'Tap a country to read its name'}</span>
         <span className="map-note">International borders shown, simplified</span>
       </figcaption>
-      <p id="map-help" className="sr-only">Drag to rotate the globe. Scroll or pinch to zoom. Tap a country to reveal its name.</p>
+      <p id="map-help" className="sr-only">Drag to rotate the globe, or focus it and use the arrow keys. Scroll, pinch, or press plus and minus to zoom. Tap a country to reveal its name.</p>
     </figure>
 
     {result ? <section id="result" aria-labelledby="result-title">
