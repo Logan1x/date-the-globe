@@ -3,15 +3,18 @@ import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { rounds } from '../rounds.js';
 import { compareGuess, describeOffset } from '../scoring.js';
+import { dailyRound, dayKey, recordResult, readStreak, shareText } from '../daily.js';
 import { eraById, eras } from './map/eras';
 import { toPercent, type Rotation } from './map/projection';
 import { WorldMap } from './map/WorldMap';
 type Mode = 'year' | 'range';
 type Difficulty = 'easy' | 'medium' | 'hard';
+type Selection = Difficulty | 'daily';
 type Guess = { year: number } | { start: number; end: number };
 type Round = (typeof rounds)[number];
+type DailyResult = { correct: boolean; yearsOff: number };
 
-const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
+const SELECTIONS: Selection[] = ['easy', 'medium', 'hard', 'daily'];
 
 function plural(n: number, word: string) {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -33,7 +36,10 @@ function scoreGuess(guess: Guess, round: Round) {
   } else {
     feedback = `Your decade was ${describeOffset(score.startOffset ?? 0)} at the start and ${describeOffset(score.endOffset ?? 0)} at the end.`;
   }
-  return { correct: score.correct, feedback };
+  const yearsOff = 'offset' in score
+    ? Math.abs(score.offset ?? 0)
+    : Math.max(Math.abs(score.startOffset ?? 0), Math.abs(score.endOffset ?? 0));
+  return { correct: score.correct, feedback, yearsOff };
 }
 
 function clueCenter(round: Round): [number, number] {
@@ -46,7 +52,7 @@ function clueCenter(round: Round): [number, number] {
 
 function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
   round: Round; mode: Mode; setMode: (mode: Mode) => void;
-  onNext: (correct: boolean) => void; last: boolean; focusMap: boolean;
+  onNext: (correct: boolean, yearsOff: number) => void; last: boolean; focusMap: boolean;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const resultTitle = useRef<HTMLHeadingElement>(null);
@@ -222,7 +228,7 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
           }}>Find on map</Button>
         </li>)}
       </ol>
-      <Button className="primary" onClick={() => onNext(result.correct)}>{last ? 'See results' : 'Next map'}</Button>
+      <Button className="primary" onClick={() => onNext(result.correct, result.yearsOff)}>{last ? 'See results' : 'Next map'}</Button>
     </section> : <form id="guess" onSubmit={submit}>
       <div className="guess-card" role="group" aria-labelledby="guess-label">
         <div id="guess-label" className="guess-label">When is this map set?</div>
@@ -272,45 +278,94 @@ export function App() {
   const [index, setIndex] = useState(0);
   const [hits, setHits] = useState(0);
   const [mode, setMode] = useState<Mode>('year');
-  const [difficulty, setDifficulty] = useState<Difficulty>('easy');
+  const [selection, setSelection] = useState<Selection>('easy');
   const [focusMap, setFocusMap] = useState(false);
+  const [dailyResult, setDailyResult] = useState<DailyResult | null>(null);
+  const [streak, setStreak] = useState(() => readStreak(window.localStorage));
+  const [copied, setCopied] = useState(false);
   const summaryTitle = useRef<HTMLHeadingElement>(null);
+  const today = dayKey();
+  const daily = selection === 'daily';
 
-  const activeRounds = rounds.filter((r) => r.difficulty === difficulty);
+  const activeRounds: Round[] = daily
+    ? [dailyRound(rounds, new Date(today))!]
+    : rounds.filter((r) => r.difficulty === selection);
   const finished = index >= activeRounds.length;
+  const dailyRoundData = activeRounds[0];
+  const share = daily && dailyResult && dailyRoundData
+    ? shareText({ key: today, round: dailyRoundData, ...dailyResult, streak })
+    : '';
+  const canShare = typeof navigator.share === 'function';
 
   useEffect(() => { if (finished) summaryTitle.current?.focus(); }, [finished]);
 
-  function chooseDifficulty(next: Difficulty) {
-    setDifficulty(next);
+  function choose(next: Selection) {
+    setSelection(next);
     setIndex(0);
     setHits(0);
+    setDailyResult(null);
+    setCopied(false);
     setFocusMap(false);
+  }
+
+  async function shareResult() {
+    if (canShare) {
+      try {
+        await navigator.share({ title: 'Date the Globe', text: share });
+        return;
+      } catch (error) {
+        if ((error as Error).name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(share);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
   }
 
   return <main className="app">
     <header className="masthead">
       <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" opacity=".45"/><path d="m26 10-4 12-8 8 4-12Z" fill="none" stroke="currentColor" strokeLinejoin="round"/><path d="m26 10-4 12-4-4Z" fill="currentColor"/></svg>
       <span>Date the Globe</span>
-      <span className="round" id="round">{finished ? 'Finished' : `${index + 1} / ${activeRounds.length}`}</span>
+      <span className="round" id="round">{finished
+        ? (daily ? 'Daily done' : 'Finished')
+        : (daily ? `Daily · ${today}` : `${index + 1} / ${activeRounds.length}`)}</span>
     </header>
 
-    <div className="difficulty" role="group" aria-label="Difficulty">
-      {DIFFICULTIES.map((d) => (
-        <button key={d} type="button" aria-pressed={difficulty === d} className={difficulty === d ? 'on' : ''}
-          onClick={() => chooseDifficulty(d)}>
-          {d[0].toUpperCase() + d.slice(1)}
+    <div className="difficulty" role="group" aria-label="Mode">
+      {SELECTIONS.map((s) => (
+        <button key={s} type="button" aria-pressed={selection === s} className={selection === s ? 'on' : ''}
+          onClick={() => choose(s)}>
+          {s === 'daily' ? 'Daily' : s[0].toUpperCase() + s.slice(1)}
         </button>
       ))}
     </div>
 
-    {finished ? <section id="summary" aria-labelledby="summary-title">
+    {finished ? (daily ? <section id="summary" aria-labelledby="summary-title">
+      <p className="eyebrow">Daily challenge · {today}</p>
+      <h2 ref={summaryTitle} id="summary-title" tabIndex={-1}>{dailyResult?.correct ? 'Got it' : "Here's the date"}</h2>
+      <p id="score">{dailyRoundData && `${dailyRoundData.start === dailyRoundData.end
+        ? dailyRoundData.start : `${dailyRoundData.start}–${dailyRoundData.end}`}`}</p>
+      <p id="streak">Streak: {streak} {streak === 1 ? 'day' : 'days'}. Same globe for everyone today.</p>
+      <p className="clues-heading">Share your result</p>
+      <textarea id="share-text" readOnly value={share} rows={5} aria-label="Result to share"
+        onClick={(e) => e.currentTarget.select()} />
+      <Button className="primary" onClick={shareResult}>{canShare ? 'Share result' : copied ? 'Copied' : 'Copy result'}</Button>
+      <Button variant="ghost" className="quiet" onClick={() => choose('easy')}>Back to practice</Button>
+    </section> : <section id="summary" aria-labelledby="summary-title">
       <h2 ref={summaryTitle} id="summary-title" tabIndex={-1}>All maps dated</h2>
-      <p id="score">You dated {hits} of {activeRounds.length} {difficulty} maps correctly.</p>
+      <p id="score">You dated {hits} of {activeRounds.length} {selection} maps correctly.</p>
       <Button className="primary" onClick={() => { setHits(0); setIndex(0); }}>Play again</Button>
-    </section> : <Puzzle key={`${difficulty}-${index}`} round={activeRounds[index]} mode={mode} setMode={setMode} focusMap={focusMap}
-      last={index === activeRounds.length - 1} onNext={correct => {
-        if (correct) setHits(total => total + 1);
+    </section>) : <Puzzle key={`${selection}-${index}`} round={activeRounds[index]} mode={mode} setMode={setMode} focusMap={focusMap}
+      last={index === activeRounds.length - 1} onNext={(correct, yearsOff) => {
+        if (daily && index === activeRounds.length - 1) {
+          setDailyResult({ correct, yearsOff });
+          setStreak(recordResult(window.localStorage, today, correct));
+        } else if (correct) {
+          setHits(total => total + 1);
+        }
         setFocusMap(true);
         setIndex(current => current + 1);
       }} />}

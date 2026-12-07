@@ -4,6 +4,8 @@ A mobile-first browser game. You date a world map from its borders and labels. E
 
 Built with Vite, React, TypeScript, Tailwind CSS, and shadcn/ui, drawing Natural Earth geography with d3-geo. No account or backend required.
 
+Pick **Daily** for one globe per day that is the same for everyone, with a local streak and a shareable result card. Easy, Medium and Hard are practice modes with several maps each.
+
 From this folder, run:
 
 ```sh

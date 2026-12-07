@@ -94,6 +94,7 @@ button:active { filter: brightness(.92); }
 .primary { background: var(--accent); color: #ffffff; width: 100%; min-block-size: 50px; font-weight: 700; margin-top: 18px; border-radius: 14px; }
 .quiet { color: var(--accent); padding-inline: 12px; margin-inline-start: -12px; font-weight: 600; }
 #hint { margin: 0; color: var(--muted); }
+#share-text { display: block; width: 100%; resize: none; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--ink); font-size: .85rem; line-height: 1.5; }
 .eyebrow { margin: 0 0 5px; color: var(--accent); font-size: .85rem; font-weight: 700; }
 #feedback { color: var(--muted); margin: 8px 0 12px; }
 .clues { list-style: decimal; padding-inline-start: 1.4rem; margin: 0 0 8px; }
