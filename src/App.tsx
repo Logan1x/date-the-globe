@@ -67,6 +67,14 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
   const [revealedCountry, setRevealedCountry] = useState<string | null>(null);
   const [revealedClues, setRevealedClues] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [showCoach, setShowCoach] = useState(() => {
+    try { return window.localStorage.getItem('dtg:coach') !== 'seen'; } catch { return true; }
+  });
+
+  function dismissCoach() {
+    setShowCoach(false);
+    try { window.localStorage.setItem('dtg:coach', 'seen'); } catch { /* storage can be blocked */ }
+  }
   const era = eraById(round.era) ?? eras[0];
 
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -224,6 +232,10 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
           })}</div>
         </div>
       </div>
+      {showCoach && <div className="coach" role="note">
+        <p>Drag or use the arrow keys to spin the globe. Pinch, scroll or press + / − to zoom. Tap a country to read its name.</p>
+        <Button className="coach-ok" onClick={dismissCoach}>Got it</Button>
+      </div>}
       <figcaption>
         <span>{revealedCountry ? `Inspecting: ${revealedCountry}` : 'Tap a country to read its name'}</span>
         <span className="map-note">International borders shown, simplified</span>

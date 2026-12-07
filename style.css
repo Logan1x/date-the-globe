@@ -49,7 +49,10 @@ h2 { font-family: system-ui, sans-serif; font-weight: 750; line-height: 1.05; }
 h2 { margin: 0; font-size: clamp(1.6rem, 7vw, 2.4rem); }
 p { line-height: 1.45; }
 
-.chart { margin: 10px 0 0; }
+.chart { margin: 10px 0 0; position: relative; }
+.coach { position: absolute; left: 12px; right: 12px; bottom: 46px; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 26px rgba(26, 26, 24, 0.12); font-size: .8rem; line-height: 1.4; }
+.coach p { flex: 1; margin: 0; }
+.coach-ok { flex-shrink: 0; width: auto; min-block-size: 34px; margin: 0; padding-inline: 12px; border-radius: 9px; background: var(--accent); color: #fff; font-weight: 600; font-size: .8rem; }
 .viewport { aspect-ratio: 1 / 1; overflow: hidden; position: relative; touch-action: none; cursor: grab; }
 .viewport:active { cursor: grabbing; }
 .layer { position: absolute; inset: 0; transform-origin: center center; pointer-events: none; }
