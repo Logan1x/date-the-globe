@@ -5,7 +5,7 @@ import { rounds } from '../rounds.js';
 import { compareGuess, describeOffset } from '../scoring.js';
 import { dailyRound, dayKey, readPlayed, readStreak, recordPlayed, recordResult, shareText } from '../daily.js';
 import { eraById, eras } from './map/eras';
-import { toPercent, type Rotation } from './map/projection';
+import { isFront, toPercent, type Rotation } from './map/projection';
 import { WorldMap } from './map/WorldMap';
 import { renderShareCard } from './lib/share-card';
 type Mode = 'year' | 'range';
@@ -235,15 +235,22 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
         onKeyDown={onKeyDown}>
         <div id="layer" className="layer" style={{ transform: `scale(${scale})` }}>
           <WorldMap era={era} rotation={rotation} scale={scale} revealed={revealedCountry} ariaLabel={round.mapLabel} />
-          <div id="markers" aria-hidden="true">{result && round.clues.map((clue, i) => {
-            const pos = toPercent(rotation, clue.lng, clue.lat);
-            return <span key={clue.title} className="pin" style={{
-              left: `${pos.x}%`, top: `${pos.y}%`,
-              width: `${18 / scale}px`, height: `${18 / scale}px`,
-              fontSize: `${10 / scale}px`,
-              boxShadow: `0 0 0 ${1.5 / scale}px rgba(26, 26, 24, 0.2)`,
-            }}>{i + 1}</span>;
-          })}</div>
+          <div id="markers" aria-hidden="true">{result && (() => {
+            const stacked = new Map<string, number>();
+            return round.clues.map((clue, i) => {
+              if (!isFront(rotation, [clue.lng, clue.lat])) return null;
+              const key = `${clue.lng},${clue.lat}`;
+              const stack = stacked.get(key) ?? 0;
+              stacked.set(key, stack + 1);
+              const pos = toPercent(rotation, clue.lng, clue.lat);
+              return <span key={clue.title} className="pin" style={{
+                left: `${pos.x + stack * 4}%`, top: `${pos.y - stack * 4}%`,
+                width: `${18 / scale}px`, height: `${18 / scale}px`,
+                fontSize: `${10 / scale}px`,
+                boxShadow: `0 0 0 ${1.5 / scale}px rgba(26, 26, 24, 0.2)`,
+              }}>{i + 1}</span>;
+            });
+          })()}</div>
         </div>
       </div>
       {showCoach && <div className="coach" role="note">
@@ -267,7 +274,7 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
           <strong>{clue.title}</strong><p>{clue.description}</p>
           <a href={clue.sourceUrl} target="_blank" rel="noopener noreferrer">{clue.source}</a><br />
           <Button variant="ghost" className="quiet" aria-label={`Find on map: ${clue.title}`} onClick={() => {
-            setRotation([-clue.lng, -clue.lat]);
+            animateTo([-clue.lng, -clue.lat], 2.6);
             viewport.current?.focus();
           }}>Find on map</Button>
         </li>)}
