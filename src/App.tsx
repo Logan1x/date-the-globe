@@ -41,8 +41,8 @@ function scoreGuess(guess: Guess, round: Round) {
     const off = score.offset ?? 0;
     const years = Math.abs(off);
     feedback = off < 0
-      ? `Too early. The answer is later than ${guess.year}. You were ${plural(years, 'year')} before the window.`
-      : `Too late. The answer is earlier than ${guess.year}. You were ${plural(years, 'year')} after the window.`;
+      ? `Too early — the answer is after ${guess.year}. Off by ${plural(years, 'year')}.`
+      : `Too late — the answer is before ${guess.year}. Off by ${plural(years, 'year')}.`;
   } else {
     feedback = `Your decade was ${describeOffset(score.startOffset ?? 0)} at the start and ${describeOffset(score.endOffset ?? 0)} at the end.`;
   }
@@ -82,7 +82,10 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
   const [revealedCountry, setRevealedCountry] = useState<string | null>(null);
   const [revealedClues, setRevealedClues] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [armed, setArmed] = useState(false);
   const era = eraById(round.era) ?? eras[0];
+
+  useEffect(() => setArmed(false), [year, rangeStart, mode]);
 
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const dragStart = useRef<{ x: number; y: number; rot: Rotation } | null>(null);
@@ -215,7 +218,12 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!armed) {
+      setArmed(true);
+      return;
+    }
     const guess: Guess = mode === 'year' ? { year } : { start: rangeStart, end: rangeStart + 10 };
+    setArmed(false);
     focusOnClues();
     setResult(scoreGuess(guess, round));
   }
@@ -272,7 +280,9 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
           }}>Find on map</Button>
         </li>)}
       </ol>
-      <Button className="primary" onClick={() => onNext(result.correct, result.yearsOff)}>{last ? 'See results' : 'Next map'}</Button>
+      <div className="action-bar">
+        <Button className="primary" onClick={() => onNext(result.correct, result.yearsOff)}>{last ? 'See results' : 'Next map'}</Button>
+      </div>
     </section> : <form id="guess" onSubmit={submit}>
       <div className="guess-card" role="group" aria-labelledby="guess-label">
         <div id="guess-label" className="guess-label">When is this map set?</div>
@@ -316,7 +326,9 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
             {revealedClues >= round.clues.length ? 'All clues shown' : `Reveal a clue (${revealedClues}/${round.clues.length})`}
           </Button>
         </div>
-        <Button className="primary" type="submit">Lock in guess</Button>
+        <Button className="primary" type="submit" aria-live="polite">
+          {armed ? (mode === 'year' ? `Lock in ${year}?` : `Lock in ${rangeStart}–${rangeStart + 10}?`) : 'Lock in guess'}
+        </Button>
       </div>
       {showHint && <p id="hint">{round.hint}</p>}
     </form>}
@@ -324,8 +336,11 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
 }
 
 export function App() {
+  const emptyPractice = { index: 0, hits: 0, results: [] as boolean[] };
+  const [practice, setPractice] = useState<Record<Difficulty, typeof emptyPractice>>({
+    easy: emptyPractice, medium: emptyPractice, hard: emptyPractice,
+  });
   const [index, setIndex] = useState(() => initialSelection() === 'daily' && readPlayed(window.localStorage) ? 1 : 0);
-  const [hits, setHits] = useState(0);
   const [mode, setMode] = useState<Mode>('year');
   const [selection, setSelection] = useState<Selection>(initialSelection);
   const [focusMap, setFocusMap] = useState(false);
@@ -347,7 +362,8 @@ export function App() {
   const activeRounds: Round[] = daily
     ? [dailyRound(rounds, new Date(today))!]
     : rounds.filter((r) => r.difficulty === selection);
-  const finished = index >= activeRounds.length;
+  const pIndex = daily ? index : practice[selection].index;
+  const finished = pIndex >= activeRounds.length;
   const dailyRoundData = activeRounds[0];
   const share = daily && dailyResult && dailyRoundData
     ? shareText({ key: today, round: dailyRoundData, ...dailyResult, streak })
@@ -362,8 +378,7 @@ export function App() {
 
   function choose(next: Selection) {
     setSelection(next);
-    setIndex(0);
-    setHits(0);
+    setIndex(next === 'daily' && readPlayed(window.localStorage) ? 1 : 0);
     setDailyResult(next === 'daily' ? readPlayed(window.localStorage) : null);
     setCopied(false);
     setCopyFailed(false);
@@ -371,7 +386,6 @@ export function App() {
     setCardBlob(null);
     setCardUrl('');
     setFocusMap(false);
-    if (next === 'daily' && readPlayed(window.localStorage)) setIndex(1);
     try { window.localStorage.setItem('dtg:mode', next); } catch { /* storage can be blocked */ }
   }
 
@@ -438,7 +452,7 @@ export function App() {
         onClick={() => setShowCoach(true)}>?</button>}
       <span className="round" id="round">{finished
         ? (daily ? 'Daily done' : 'Finished')
-        : (daily ? `Daily · ${today}` : `${index + 1} / ${activeRounds.length}`)}</span>
+        : (daily ? `Daily · ${today}` : `${pIndex + 1} / ${activeRounds.length}`)}</span>
     </header>
 
     <div className="difficulty" role="group" aria-label="Mode">
@@ -479,20 +493,39 @@ export function App() {
       <Button variant="ghost" className="quiet" onClick={() => choose('easy')}>Back to practice</Button>
     </section> : <section id="summary" aria-labelledby="summary-title">
       <h2 ref={summaryTitle} id="summary-title" tabIndex={-1}>All maps dated</h2>
-      <p id="score">You dated {hits} of {activeRounds.length} {selection} maps correctly.</p>
-      <Button className="primary" onClick={() => { setHits(0); setIndex(0); }}>Play again</Button>
-    </section>) : <Puzzle key={`${selection}-${index}`} round={activeRounds[index]} mode={mode} setMode={setMode} focusMap={focusMap}
+      <p id="score">You dated {practice[selection].hits} of {activeRounds.length} {selection} maps correctly.
+        {practice[selection].hits === activeRounds.length ? ' A clean sweep.' : ''}</p>
+      <ul className="recap">
+        {activeRounds.map((r, i) => (
+          <li key={r.era} className={practice[selection].results[i] ? 'hit' : 'miss'}>
+            <span>{roundLabel(r)}</span><span>{practice[selection].results[i] ? 'Got it' : 'Missed'}</span>
+          </li>
+        ))}
+      </ul>
+      <Button className="primary" onClick={() => {
+        setPractice((p) => ({ ...p, [selection]: { index: 0, hits: 0, results: [] } }));
+      }}>Play again</Button>
+    </section>) : <Puzzle key={`${selection}-${pIndex}`} round={activeRounds[pIndex]} mode={mode} setMode={setMode} focusMap={focusMap}
       coach={showCoach} onDismissCoach={dismissCoach}
-      last={index === activeRounds.length - 1} onNext={(correct, yearsOff) => {
-        if (daily && index === activeRounds.length - 1) {
-          setDailyResult({ correct, yearsOff });
-          setStreak(recordResult(window.localStorage, today, correct));
-          recordPlayed(window.localStorage, today, correct, yearsOff);
-        } else if (correct) {
-          setHits(total => total + 1);
+      last={pIndex === activeRounds.length - 1} onNext={(correct, yearsOff) => {
+        if (daily) {
+          if (pIndex === activeRounds.length - 1) {
+            setDailyResult({ correct, yearsOff });
+            setStreak(recordResult(window.localStorage, today, correct));
+            recordPlayed(window.localStorage, today, correct, yearsOff);
+          }
+          setIndex(current => current + 1);
+        } else {
+          setPractice((p) => ({
+            ...p,
+            [selection]: {
+              index: p[selection].index + 1,
+              hits: p[selection].hits + (correct ? 1 : 0),
+              results: [...p[selection].results, correct],
+            },
+          }));
         }
         setFocusMap(true);
-        setIndex(current => current + 1);
       }} />}
   </main>;
 }

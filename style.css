@@ -104,6 +104,13 @@ button:active { filter: brightness(.92); }
 #share-text { display: block; width: 100%; resize: none; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--ink); font-size: .85rem; line-height: 1.5; }
 #copy-note { color: var(--muted); font-size: .85rem; }
 #share-card { display: block; width: 100%; max-width: 420px; height: auto; margin: 6px 0 2px; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 26px rgba(26, 26, 24, 0.08); }
+.action-bar { position: sticky; bottom: 12px; z-index: 3; margin-top: 16px; }
+.action-bar .primary { margin-top: 0; box-shadow: 0 10px 26px rgba(26, 26, 24, 0.22); }
+.recap { list-style: none; padding: 0; margin: 14px 0 4px; }
+.recap li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 2px; border-top: 1px solid var(--line); font-size: .95rem; font-variant-numeric: tabular-nums; }
+.recap li:first-child { border-top: 0; }
+.recap .hit span:last-child { color: var(--ink); font-weight: 650; }
+.recap .miss span:last-child { color: #b3231a; font-weight: 650; }
 .eyebrow { margin: 0 0 5px; color: var(--accent); font-size: .85rem; font-weight: 700; }
 #feedback { color: var(--muted); margin: 8px 0 12px; }
 .clues { list-style: decimal; padding-inline-start: 1.4rem; margin: 0 0 8px; }
