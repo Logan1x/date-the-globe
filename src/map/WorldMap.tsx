@@ -87,20 +87,23 @@ function regionLabels(candidates: Candidate[], rotation: Rotation): Label[] {
 }
 
 export function WorldMap({ era, rotation, scale, revealed, ariaLabel }: {
-  era: Era; rotation: Rotation; scale: number; revealed: string | null; ariaLabel: string;
+  era: Era; rotation: Rotation; scale: number; revealed: string[]; ariaLabel: string;
 }) {
   const staticData = useMemo(() => buildStatic(era), [era]);
   const rendered = useMemo(() => {
     const { path, projection } = createProjection(rotation);
     const labels = regionLabels(staticData.candidates, rotation);
 
-    let revealedLabel: Label | null = null;
-    if (revealed) {
-      const c = staticData.candidates.find((x) => !x.isRegion && x.name === revealed);
-      if (c && isFront(rotation, c.anchor)) {
-        const p = projection(c.anchor);
-        revealedLabel = { key: c.key, name: c.name, x: p?.[0] ?? 0, y: p?.[1] ?? 0 };
-      }
+    let revealedLabels: Label[] = [];
+    if (revealed.length > 0) {
+      revealedLabels = revealed
+        .map((name) => {
+          const c = staticData.candidates.find((x) => !x.isRegion && x.name === name);
+          if (!c || !isFront(rotation, c.anchor)) return null;
+          const p = projection(c.anchor);
+          return { key: c.key, name: c.name, x: p?.[0] ?? 0, y: p?.[1] ?? 0 };
+        })
+        .filter((l): l is Label => l !== null);
     }
 
     return {
@@ -108,7 +111,7 @@ export function WorldMap({ era, rotation, scale, revealed, ariaLabel }: {
       countries: staticData.countryFeatures.map((c) => ({ key: c.key, name: c.name, d: (path(c.feature as never) as string | null) ?? '', fill: c.fill })),
       regions: staticData.regions.map((r) => ({ key: r.key, d: (path(r.geometry as never) as string | null) ?? '', fill: r.fill })),
       labels,
-      revealedLabel,
+      revealedLabels,
     };
   }, [staticData, rotation, scale, revealed]);
 
@@ -128,9 +131,9 @@ export function WorldMap({ era, rotation, scale, revealed, ariaLabel }: {
       {rendered.labels.map((l) => (
         <text key={l.key} x={l.x} y={l.y} style={{ fontSize: LABEL_SIZE / scale }} className="map-region-label">{l.name}</text>
       ))}
-      {rendered.revealedLabel && (
-        <text x={rendered.revealedLabel.x} y={rendered.revealedLabel.y} style={{ fontSize: LABEL_SIZE / scale }} className="map-country-label">{rendered.revealedLabel.name}</text>
-      )}
+      {rendered.revealedLabels.map((l) => (
+        <text key={l.key} x={l.x} y={l.y} style={{ fontSize: LABEL_SIZE / scale }} className="map-country-label">{l.name}</text>
+      ))}
     </svg>
   );
 }

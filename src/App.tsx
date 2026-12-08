@@ -72,6 +72,7 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
   const viewport = useRef<HTMLDivElement>(null);
   const resultTitle = useRef<HTMLHeadingElement>(null);
   const [year, setYear] = useState(1946);
+  const [yearDraft, setYearDraft] = useState('1946');
   const [rangeStart, setRangeStart] = useState(1960);
   const [result, setResult] = useState<ReturnType<typeof scoreGuess> | null>(null);
   const [scale, setScale] = useState(1);
@@ -79,7 +80,7 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
     const [cx, cy] = clueCenter(round);
     return [-cx, -cy];
   });
-  const [revealedCountry, setRevealedCountry] = useState<string | null>(null);
+  const [revealedCountries, setRevealedCountries] = useState<string[]>([]);
   const [revealedClues, setRevealedClues] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [armed, setArmed] = useState(false);
@@ -168,7 +169,7 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
         if (moved < 6) {
           const el = document.elementFromPoint(e.clientX, e.clientY);
           const name = el?.getAttribute('data-country');
-          if (name) setRevealedCountry(name);
+          if (name) setRevealedCountries((names) => names.includes(name) ? names : [...names, name]);
         }
         tapStart.current = null;
       }
@@ -216,6 +217,23 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
     if (result) resultTitle.current?.focus();
   }, [result]);
 
+  function applyYear(next: number) {
+    const clamped = Math.max(1, Math.min(2100, Math.round(next)));
+    setYear(clamped);
+    setYearDraft(String(clamped));
+  }
+
+  function commitYearDraft(text: string) {
+    setYearDraft(text);
+    const n = Number(text);
+    if (Number.isInteger(n) && n >= 1 && n <= 2100) setYear(n);
+  }
+
+  function resetView() {
+    const [cx, cy] = clueCenter(round);
+    animateTo([-cx, -cy], 1);
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!armed) {
@@ -235,7 +253,7 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
         onKeyDown={onKeyDown}>
         <div id="layer" className="layer" style={{ transform: `scale(${scale})` }}>
-          <WorldMap era={era} rotation={rotation} scale={scale} revealed={revealedCountry} ariaLabel={round.mapLabel} />
+          <WorldMap era={era} rotation={rotation} scale={scale} revealed={revealedCountries} ariaLabel={round.mapLabel} />
           <div id="markers" aria-hidden="true">{result && (() => {
             const stacked = new Map<string, number>();
             return round.clues.map((clue, i) => {
@@ -253,13 +271,20 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
             });
           })()}</div>
         </div>
+        <div className="map-controls" onPointerDown={(e) => e.stopPropagation()}>
+          <button type="button" aria-label="Zoom in" onClick={() => setScale(s => Math.min(8, s * 1.25))}>+</button>
+          <button type="button" aria-label="Zoom out" onClick={() => setScale(s => Math.max(1, s / 1.25))}>−</button>
+          <button type="button" aria-label="Reset view" onClick={resetView}>Reset</button>
+        </div>
       </div>
       {coach && <div className="coach" role="note">
         <p>Drag to spin the globe. Pinch or scroll to zoom.</p>
         <Button className="coach-ok" onClick={onDismissCoach}>Got it</Button>
       </div>}
       <figcaption>
-        <span>{revealedCountry ? `Inspecting: ${revealedCountry}` : 'Tap a country to read its name'}</span>
+        <span>{revealedCountries.length === 0
+          ? 'Tap a country to read its name'
+          : `Inspecting: ${revealedCountries[revealedCountries.length - 1]} · ${revealedCountries.length} name${revealedCountries.length === 1 ? '' : 's'}`}</span>
         <span className="map-note">International borders shown, simplified</span>
       </figcaption>
       <p id="map-help" className="sr-only">Drag to rotate the globe, or focus it and use the arrow keys. Scroll, pinch, or press plus and minus to zoom. Tap a country to reveal its name.</p>
@@ -295,20 +320,24 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
         {mode === 'year' ? (
           <div className="stepper-wrap">
             <div className="stepper">
-              <button type="button" className="step" aria-label="Previous year" onClick={() => setYear(y => Math.max(1, y - 1))}>−</button>
-              <span className="year-display">{year}</span>
-              <button type="button" className="step" aria-label="Next year" onClick={() => setYear(y => Math.min(2100, y + 1))}>+</button>
+              <button type="button" className="step" aria-label="Previous year" onClick={() => applyYear(year - 1)}>−</button>
+              <input className="year-display" type="number" min={1} max={2100} step={1} value={yearDraft}
+                aria-label="Year" inputMode="numeric"
+                onChange={(e) => commitYearDraft(e.target.value)}
+                onBlur={() => setYearDraft(String(year))}
+                onKeyDown={(e) => { if (e.key === 'Enter') setYearDraft(String(year)); }} />
+              <button type="button" className="step" aria-label="Next year" onClick={() => applyYear(year + 1)}>+</button>
             </div>
             <div className="decade-jump">
-              <button type="button" aria-label="Back ten years" onClick={() => setYear(y => Math.max(1, y - 10))}>−10</button>
-              <button type="button" aria-label="Forward ten years" onClick={() => setYear(y => Math.min(2100, y + 10))}>+10</button>
+              <button type="button" aria-label="Back ten years" onClick={() => applyYear(year - 10)}>−10</button>
+              <button type="button" aria-label="Forward ten years" onClick={() => applyYear(year + 10)}>+10</button>
             </div>
           </div>
         ) : (
           <div className="slider">
             <span className="range-display">{rangeStart} – {rangeStart + 10}</span>
-            <input type="range" min={1800} max={2015} value={rangeStart} onChange={e => setRangeStart(Number(e.target.value))} aria-label="Starting year" />
-            <span className="range-ticks"><span>1800</span><span>1950</span><span>2015</span></span>
+            <input type="range" min={1} max={2100} value={rangeStart} onChange={e => setRangeStart(Number(e.target.value))} aria-label="Starting year" />
+            <span className="range-ticks"><span>1</span><span>1950</span><span>2100</span></span>
           </div>
         )}
         {revealedClues > 0 && (
