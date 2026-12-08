@@ -1,6 +1,9 @@
 node_modules/
 dist/
 
+# local runtime state
+.impeccable/live/
+
 # wrangler files
 .wrangler
 .dev.vars*
