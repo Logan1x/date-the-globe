@@ -7,6 +7,7 @@ import { dailyRound, dayKey, readPlayed, readStreak, recordPlayed, recordResult,
 import { eraById, eras } from './map/eras';
 import { toPercent, type Rotation } from './map/projection';
 import { WorldMap } from './map/WorldMap';
+import { renderShareCard } from './lib/share-card';
 type Mode = 'year' | 'range';
 type Difficulty = 'easy' | 'medium' | 'hard';
 type Selection = Difficulty | 'daily';
@@ -57,6 +58,10 @@ function clueCenter(round: Round): [number, number] {
   const cy = lats.reduce((a, b) => a + b, 0) / lats.length;
   const cx = lngs.reduce((a, b) => a + b, 0) / lngs.length;
   return [cx, cy];
+}
+
+function roundLabel(round: Round) {
+  return round.start === round.end ? String(round.start) : `${round.start}–${round.end}`;
 }
 
 function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
@@ -328,6 +333,10 @@ export function App() {
     initialSelection() === 'daily' ? readPlayed(window.localStorage) : null);
   const [streak, setStreak] = useState(() => readStreak(window.localStorage));
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  const [savedCard, setSavedCard] = useState(false);
+  const [cardBlob, setCardBlob] = useState<Blob | null>(null);
+  const [cardUrl, setCardUrl] = useState('');
   const summaryTitle = useRef<HTMLHeadingElement>(null);
   const today = dayKey();
   const daily = selection === 'daily';
@@ -340,7 +349,6 @@ export function App() {
   const share = daily && dailyResult && dailyRoundData
     ? shareText({ key: today, round: dailyRoundData, ...dailyResult, streak })
     : '';
-  const canShare = typeof navigator.share === 'function';
 
   useEffect(() => { if (finished) summaryTitle.current?.focus(); }, [finished]);
 
@@ -350,27 +358,69 @@ export function App() {
     setHits(0);
     setDailyResult(next === 'daily' ? readPlayed(window.localStorage) : null);
     setCopied(false);
+    setCopyFailed(false);
+    setSavedCard(false);
+    setCardBlob(null);
+    setCardUrl('');
     setFocusMap(false);
     if (next === 'daily' && readPlayed(window.localStorage)) setIndex(1);
     try { window.localStorage.setItem('dtg:mode', next); } catch { /* storage can be blocked */ }
   }
 
-  async function shareResult() {
-    if (canShare) {
-      try {
-        await navigator.share({ title: 'Date the Globe', text: share });
-        return;
-      } catch (error) {
-        if ((error as Error).name === 'AbortError') return;
-      }
-    }
+  async function copyText() {
     try {
       await navigator.clipboard.writeText(share);
       setCopied(true);
+      setCopyFailed(false);
     } catch {
       setCopied(false);
+      setCopyFailed(true);
     }
   }
+
+  async function shareResult() {
+    if (cardBlob) {
+      const file = new File([cardBlob], 'date-the-globe.png', { type: 'image/png' });
+      const shareData: ShareData = { files: [file], text: share };
+      if (navigator.canShare?.(shareData)) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (error) {
+          if ((error as Error).name === 'AbortError') return;
+        }
+      }
+      const link = document.createElement('a');
+      link.href = cardUrl;
+      link.download = 'date-the-globe.png';
+      link.click();
+      setSavedCard(true);
+      return;
+    }
+    await copyText();
+  }
+
+  useEffect(() => {
+    if (!daily || !finished || !dailyResult || !dailyRoundData) return;
+    let url = '';
+    const dateLabel = new Date(`${today}T00:00:00Z`).toLocaleDateString('en-GB', {
+      day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+    });
+    renderShareCard({
+      dateLabel,
+      answer: roundLabel(dailyRoundData),
+      correct: dailyResult.correct,
+      yearsOff: dailyResult.yearsOff,
+      streak,
+      center: clueCenter(dailyRoundData),
+    }).then((blob) => {
+      if (!blob) return;
+      url = URL.createObjectURL(blob);
+      setCardBlob(blob);
+      setCardUrl(url);
+    }).catch(() => { /* card is optional; the text share still works */ });
+    return () => { if (url) URL.revokeObjectURL(url); };
+  }, [daily, finished, dailyResult, dailyRoundData, today, streak]);
 
   return <main className="app">
     <header className="masthead">
@@ -392,14 +442,22 @@ export function App() {
 
     {finished ? (daily ? <section id="summary" aria-labelledby="summary-title">
       <p className="eyebrow">Daily challenge · {today}</p>
-      <h2 ref={summaryTitle} id="summary-title" tabIndex={-1}>{dailyResult?.correct ? 'Got it' : "Here's the date"}</h2>
-      <p id="score">{dailyRoundData && `${dailyRoundData.start === dailyRoundData.end
-        ? dailyRoundData.start : `${dailyRoundData.start}–${dailyRoundData.end}`}`}</p>
-      <p id="streak">Streak: {streak} {streak === 1 ? 'day' : 'days'}. Same globe for everyone today.</p>
-      <p className="clues-heading">Share your result</p>
-      <textarea id="share-text" readOnly value={share} rows={5} aria-label="Result to share"
-        onClick={(e) => e.currentTarget.select()} />
-      <Button className="primary" onClick={shareResult}>{canShare ? 'Share result' : copied ? 'Copied' : 'Copy result'}</Button>
+      <h2 ref={summaryTitle} id="summary-title" tabIndex={-1}>{dailyRoundData ? roundLabel(dailyRoundData) : ''}</h2>
+      <p id="score">{dailyResult?.correct
+        ? 'You nailed it.'
+        : dailyResult ? `So close — off by ${dailyResult.yearsOff} ${dailyResult.yearsOff === 1 ? 'year' : 'years'}.` : ''}</p>
+      <p id="streak">Streak: {streak} {streak === 1 ? 'day' : 'days'}. A new globe lands at 00:00 UTC.</p>
+      {cardUrl && <img id="share-card" src={cardUrl} width={420} height={221}
+        alt={`Your result card: ${dailyRoundData ? roundLabel(dailyRoundData) : ''}, ${dailyResult?.correct ? 'correct' : `off by ${dailyResult?.yearsOff} years`}`} />}
+      {copyFailed && <>
+        <p id="copy-note" role="status">Copying is blocked here. Select the text below and copy it manually.</p>
+        <textarea id="share-text" readOnly value={share} rows={5} aria-label="Result to share"
+          onClick={(e) => e.currentTarget.select()} />
+      </>}
+      <Button className="primary" onClick={shareResult}>
+        {savedCard ? 'Card saved' : copied ? 'Copied' : cardBlob ? 'Share result' : 'Copy result'}
+      </Button>
+      <Button variant="ghost" className="quiet" onClick={copyText}>{copied ? 'Copied' : 'Copy text'}</Button>
       <Button variant="ghost" className="quiet" onClick={() => choose('easy')}>Back to practice</Button>
     </section> : <section id="summary" aria-labelledby="summary-title">
       <h2 ref={summaryTitle} id="summary-title" tabIndex={-1}>All maps dated</h2>

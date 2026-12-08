@@ -98,6 +98,8 @@ button:active { filter: brightness(.92); }
 .quiet { color: var(--accent); padding-inline: 12px; margin-inline-start: -12px; font-weight: 600; }
 #hint { margin: 6px 4px 0; color: var(--muted); font-size: .9rem; text-align: center; }
 #share-text { display: block; width: 100%; resize: none; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--ink); font-size: .85rem; line-height: 1.5; }
+#copy-note { color: var(--muted); font-size: .85rem; }
+#share-card { display: block; width: 100%; max-width: 420px; height: auto; margin: 6px 0 2px; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 26px rgba(26, 26, 24, 0.08); }
 .eyebrow { margin: 0 0 5px; color: var(--accent); font-size: .85rem; font-weight: 700; }
 #feedback { color: var(--muted); margin: 8px 0 12px; }
 .clues { list-style: decimal; padding-inline-start: 1.4rem; margin: 0 0 8px; }
