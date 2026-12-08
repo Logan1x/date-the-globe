@@ -18,7 +18,7 @@ type DailyResult = { correct: boolean; yearsOff: number };
 const SELECTIONS: Selection[] = ['easy', 'medium', 'hard', 'daily'];
 
 function initialSelection(): Selection {
-  if (new URLSearchParams(window.location.search).has('daily')) return 'daily';
+  if (window.location.pathname.replace(/\/+$/, '') === '/daily') return 'daily';
   try {
     const stored = window.localStorage.getItem('dtg:mode');
     if (stored && (SELECTIONS as string[]).includes(stored)) return stored as Selection;

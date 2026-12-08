@@ -101,6 +101,6 @@ export function shareText({ key, round, correct, yearsOff = 0, streak = 0 }) {
     result,
     streakLine,
     'A new globe every day at 00:00 UTC.',
-    'https://globe.khushal.work/?daily',
+    'https://globe.khushal.work/daily',
   ].filter(Boolean).join('\n');
 }

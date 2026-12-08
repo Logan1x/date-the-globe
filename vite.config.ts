@@ -6,7 +6,7 @@ import { defineConfig } from 'vite';
 import { cloudflare } from "@cloudflare/vite-plugin";
 
 export default defineConfig({
-  base: './',
+  base: '/',
   plugins: [react(), tailwindcss(), cloudflare()],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 });
