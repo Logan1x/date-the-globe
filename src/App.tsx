@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { rounds } from '../rounds.js';
 import { compareGuess, describeOffset } from '../scoring.js';
-import { dailyRound, dayKey, recordResult, readStreak, shareText } from '../daily.js';
+import { dailyRound, dayKey, readPlayed, readStreak, recordPlayed, recordResult, shareText } from '../daily.js';
 import { eraById, eras } from './map/eras';
 import { toPercent, type Rotation } from './map/projection';
 import { WorldMap } from './map/WorldMap';
@@ -15,6 +15,15 @@ type Round = (typeof rounds)[number];
 type DailyResult = { correct: boolean; yearsOff: number };
 
 const SELECTIONS: Selection[] = ['easy', 'medium', 'hard', 'daily'];
+
+function initialSelection(): Selection {
+  if (new URLSearchParams(window.location.search).has('daily')) return 'daily';
+  try {
+    const stored = window.localStorage.getItem('dtg:mode');
+    if (stored && (SELECTIONS as string[]).includes(stored)) return stored as Selection;
+  } catch { /* storage can be blocked */ }
+  return 'easy';
+}
 
 function plural(n: number, word: string) {
   return `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -310,12 +319,13 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
 }
 
 export function App() {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => initialSelection() === 'daily' && readPlayed(window.localStorage) ? 1 : 0);
   const [hits, setHits] = useState(0);
   const [mode, setMode] = useState<Mode>('year');
-  const [selection, setSelection] = useState<Selection>('easy');
+  const [selection, setSelection] = useState<Selection>(initialSelection);
   const [focusMap, setFocusMap] = useState(false);
-  const [dailyResult, setDailyResult] = useState<DailyResult | null>(null);
+  const [dailyResult, setDailyResult] = useState<DailyResult | null>(() =>
+    initialSelection() === 'daily' ? readPlayed(window.localStorage) : null);
   const [streak, setStreak] = useState(() => readStreak(window.localStorage));
   const [copied, setCopied] = useState(false);
   const summaryTitle = useRef<HTMLHeadingElement>(null);
@@ -338,9 +348,11 @@ export function App() {
     setSelection(next);
     setIndex(0);
     setHits(0);
-    setDailyResult(null);
+    setDailyResult(next === 'daily' ? readPlayed(window.localStorage) : null);
     setCopied(false);
     setFocusMap(false);
+    if (next === 'daily' && readPlayed(window.localStorage)) setIndex(1);
+    try { window.localStorage.setItem('dtg:mode', next); } catch { /* storage can be blocked */ }
   }
 
   async function shareResult() {
@@ -398,6 +410,7 @@ export function App() {
         if (daily && index === activeRounds.length - 1) {
           setDailyResult({ correct, yearsOff });
           setStreak(recordResult(window.localStorage, today, correct));
+          recordPlayed(window.localStorage, today, correct, yearsOff);
         } else if (correct) {
           setHits(total => total + 1);
         }
