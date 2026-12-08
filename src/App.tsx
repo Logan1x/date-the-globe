@@ -64,9 +64,10 @@ function roundLabel(round: Round) {
   return round.start === round.end ? String(round.start) : `${round.start}–${round.end}`;
 }
 
-function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
+function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismissCoach }: {
   round: Round; mode: Mode; setMode: (mode: Mode) => void;
   onNext: (correct: boolean, yearsOff: number) => void; last: boolean; focusMap: boolean;
+  coach: boolean; onDismissCoach: () => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const resultTitle = useRef<HTMLHeadingElement>(null);
@@ -81,14 +82,6 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
   const [revealedCountry, setRevealedCountry] = useState<string | null>(null);
   const [revealedClues, setRevealedClues] = useState(0);
   const [showHint, setShowHint] = useState(false);
-  const [showCoach, setShowCoach] = useState(() => {
-    try { return window.localStorage.getItem('dtg:coach') !== 'seen'; } catch { return true; }
-  });
-
-  function dismissCoach() {
-    setShowCoach(false);
-    try { window.localStorage.setItem('dtg:coach', 'seen'); } catch { /* storage can be blocked */ }
-  }
   const era = eraById(round.era) ?? eras[0];
 
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -253,9 +246,9 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
           })()}</div>
         </div>
       </div>
-      {showCoach && <div className="coach" role="note">
-        <p>Drag or use the arrow keys to spin the globe. Pinch, scroll or press + / − to zoom. Tap a country to read its name.</p>
-        <Button className="coach-ok" onClick={dismissCoach}>Got it</Button>
+      {coach && <div className="coach" role="note">
+        <p>Drag to spin the globe. Pinch or scroll to zoom.</p>
+        <Button className="coach-ok" onClick={onDismissCoach}>Got it</Button>
       </div>}
       <figcaption>
         <span>{revealedCountry ? `Inspecting: ${revealedCountry}` : 'Tap a country to read its name'}</span>
@@ -313,17 +306,17 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap }: {
             {round.clues.slice(0, revealedClues).map((clue) => <li key={clue.title}>{clue.title}</li>)}
           </ul>
         )}
+        <div className="help-row">
+          <Button variant="ghost" className="quiet" type="button" disabled={showHint} aria-expanded={showHint}
+            aria-controls="hint" onClick={() => setShowHint(true)}>
+            {showHint ? 'Hint shown' : 'Give me a hint'}
+          </Button>
+          <Button variant="ghost" className="quiet" type="button" disabled={revealedClues >= round.clues.length}
+            onClick={() => setRevealedClues((n) => Math.min(round.clues.length, n + 1))}>
+            {revealedClues >= round.clues.length ? 'All clues shown' : `Reveal a clue (${revealedClues}/${round.clues.length})`}
+          </Button>
+        </div>
         <Button className="primary" type="submit">Lock in guess</Button>
-      </div>
-      <div className="help-row">
-        <Button variant="ghost" className="quiet" type="button" disabled={showHint} aria-expanded={showHint}
-          aria-controls="hint" onClick={() => setShowHint(true)}>
-          {showHint ? 'Hint shown' : 'Give me a hint'}
-        </Button>
-        <Button variant="ghost" className="quiet" type="button" disabled={revealedClues >= round.clues.length}
-          onClick={() => setRevealedClues((n) => Math.min(round.clues.length, n + 1))}>
-          {revealedClues >= round.clues.length ? 'All clues shown' : `Reveal a clue (${revealedClues}/${round.clues.length})`}
-        </Button>
       </div>
       {showHint && <p id="hint">{round.hint}</p>}
     </form>}
@@ -344,6 +337,9 @@ export function App() {
   const [savedCard, setSavedCard] = useState(false);
   const [cardBlob, setCardBlob] = useState<Blob | null>(null);
   const [cardUrl, setCardUrl] = useState('');
+  const [showCoach, setShowCoach] = useState(() => {
+    try { return window.localStorage.getItem('dtg:coach') !== 'seen'; } catch { return true; }
+  });
   const summaryTitle = useRef<HTMLHeadingElement>(null);
   const today = dayKey();
   const daily = selection === 'daily';
@@ -358,6 +354,11 @@ export function App() {
     : '';
 
   useEffect(() => { if (finished) summaryTitle.current?.focus(); }, [finished]);
+
+  function dismissCoach() {
+    setShowCoach(false);
+    try { window.localStorage.setItem('dtg:coach', 'seen'); } catch { /* storage can be blocked */ }
+  }
 
   function choose(next: Selection) {
     setSelection(next);
@@ -433,6 +434,8 @@ export function App() {
     <header className="masthead">
       <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="currentColor"/><circle cx="20" cy="20" r="11" fill="none" stroke="currentColor" opacity=".45"/><path d="m26 10-4 12-8 8 4-12Z" fill="none" stroke="currentColor" strokeLinejoin="round"/><path d="m26 10-4 12-4-4Z" fill="currentColor"/></svg>
       <span>Date the Globe</span>
+      {!finished && <button type="button" className="help-toggle" aria-label="Show map controls"
+        onClick={() => setShowCoach(true)}>?</button>}
       <span className="round" id="round">{finished
         ? (daily ? 'Daily done' : 'Finished')
         : (daily ? `Daily · ${today}` : `${index + 1} / ${activeRounds.length}`)}</span>
@@ -446,6 +449,14 @@ export function App() {
         </button>
       ))}
     </div>
+
+    <p id="mode-note" aria-live="polite">{selection === 'easy'
+      ? 'Well-known border changes — a good place to start.'
+      : selection === 'medium'
+        ? 'Older names and narrower windows.'
+        : selection === 'hard'
+          ? 'Subtle borders for careful eyes.'
+          : 'One globe for everyone, once a day.'}</p>
 
     {finished ? (daily ? <section id="summary" aria-labelledby="summary-title">
       <p className="eyebrow">Daily challenge · {today}</p>
@@ -471,6 +482,7 @@ export function App() {
       <p id="score">You dated {hits} of {activeRounds.length} {selection} maps correctly.</p>
       <Button className="primary" onClick={() => { setHits(0); setIndex(0); }}>Play again</Button>
     </section>) : <Puzzle key={`${selection}-${index}`} round={activeRounds[index]} mode={mode} setMode={setMode} focusMap={focusMap}
+      coach={showCoach} onDismissCoach={dismissCoach}
       last={index === activeRounds.length - 1} onNext={(correct, yearsOff) => {
         if (daily && index === activeRounds.length - 1) {
           setDailyResult({ correct, yearsOff });
