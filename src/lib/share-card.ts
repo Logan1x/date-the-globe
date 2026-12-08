@@ -87,7 +87,7 @@ export async function renderShareCard(data: ShareCardData): Promise<Blob | null>
 
   ctx.fillStyle = ACCENT;
   ctx.font = '700 38px system-ui, sans-serif';
-  ctx.fillText('globe.khushal.work/?daily', 560, 574);
+  ctx.fillText('globe.khushal.work', 560, 574);
 
   return await new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), 'image/png'));
 }
