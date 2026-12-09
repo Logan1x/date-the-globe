@@ -81,6 +81,7 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
     return [-cx, -cy];
   });
   const [revealedCountries, setRevealedCountries] = useState<string[]>([]);
+  const [hiddenRegions, setHiddenRegions] = useState<string[]>([]);
   const [revealedClues, setRevealedClues] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [armed, setArmed] = useState(false);
@@ -168,8 +169,13 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
         const moved = Math.hypot(e.clientX - tapStart.current.x, e.clientY - tapStart.current.y);
         if (moved < 6) {
           const el = document.elementFromPoint(e.clientX, e.clientY);
+          const region = el?.getAttribute('data-region');
           const name = el?.getAttribute('data-country');
-          if (name) setRevealedCountries((names) => names.includes(name) ? names.filter((n) => n !== name) : [...names, name]);
+          if (region) {
+            setHiddenRegions((regions) => regions.includes(region) ? regions.filter((r) => r !== region) : [...regions, region]);
+          } else if (name) {
+            setRevealedCountries((names) => names.includes(name) ? names.filter((n) => n !== name) : [...names, name]);
+          }
         }
         tapStart.current = null;
       }
@@ -253,7 +259,7 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
         onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerEnd} onPointerCancel={onPointerEnd}
         onKeyDown={onKeyDown}>
         <div id="layer" className="layer" style={{ transform: `scale(${scale})` }}>
-          <WorldMap era={era} rotation={rotation} scale={scale} revealed={revealedCountries} ariaLabel={round.mapLabel} />
+          <WorldMap era={era} rotation={rotation} scale={scale} revealed={revealedCountries} hiddenRegions={hiddenRegions} ariaLabel={round.mapLabel} />
           <div id="markers" aria-hidden="true">{result && (() => {
             const stacked = new Map<string, number>();
             return round.clues.map((clue, i) => {
@@ -282,9 +288,9 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
         <Button className="coach-ok" onClick={onDismissCoach}>Got it</Button>
       </div>}
       <figcaption>
-        <span>{revealedCountries.length === 0
+        <span>{revealedCountries.length === 0 && hiddenRegions.length === 0
           ? 'Tap a country to read its name'
-          : `Tap again to hide a name · ${revealedCountries[revealedCountries.length - 1]} · ${revealedCountries.length} name${revealedCountries.length === 1 ? '' : 's'}`}</span>
+          : `Tap again to hide a name · ${revealedCountries.length} name${revealedCountries.length === 1 ? '' : 's'}${hiddenRegions.length ? ` · ${hiddenRegions.length} hidden` : ''}`}</span>
         <span className="map-note">International borders shown, simplified</span>
       </figcaption>
       <p id="map-help" className="sr-only">Drag to rotate the globe, or focus it and use the arrow keys. Scroll, pinch, or press plus and minus to zoom. Tap a country to toggle its name.</p>

@@ -79,24 +79,24 @@ function buildStatic(era: Era): StaticData {
   return { countryFeatures, regions, candidates };
 }
 
-/** Front-hemisphere labels for the era's highlighted states (always shown). */
-function regionLabels(candidates: Candidate[], rotation: Rotation): Label[] {
+/** Front-hemisphere labels for the era's highlighted states (always shown unless tapped off). */
+function regionLabels(candidates: Candidate[], rotation: Rotation, hiddenRegions: string[] = []): Label[] {
   const { projection } = createProjection(rotation);
   return candidates
-    .filter((c) => c.isRegion && isFront(rotation, c.anchor))
+    .filter((c) => c.isRegion && !hiddenRegions.includes(c.name) && isFront(rotation, c.anchor))
     .map((c) => {
       const p = projection(c.anchor);
       return { key: c.key, name: c.name, x: p?.[0] ?? 0, y: p?.[1] ?? 0 };
     });
 }
 
-export function WorldMap({ era, rotation, scale, revealed, ariaLabel }: {
-  era: Era; rotation: Rotation; scale: number; revealed: string[]; ariaLabel: string;
+export function WorldMap({ era, rotation, scale, revealed, hiddenRegions = [], ariaLabel }: {
+  era: Era; rotation: Rotation; scale: number; revealed: string[]; hiddenRegions?: string[]; ariaLabel: string;
 }) {
   const staticData = useMemo(() => buildStatic(era), [era]);
   const rendered = useMemo(() => {
     const { path, projection } = createProjection(rotation);
-    const labels = regionLabels(staticData.candidates, rotation);
+    const labels = regionLabels(staticData.candidates, rotation, hiddenRegions);
 
     let revealedLabels: Label[] = [];
     if (revealed.length > 0) {
@@ -131,7 +131,7 @@ export function WorldMap({ era, rotation, scale, revealed, ariaLabel }: {
       <path d={SPHERE_D} fill="url(#ocean)" className="map-sphere" />
       <path d={rendered.land} className="map-land" />
       {rendered.countries.map((c) => <path key={c.key} d={c.d} fill={c.fill} data-country={c.name} className="map-country" />)}
-      {rendered.regions.map((r) => <path key={r.key} d={r.d} fill={r.fill} className="map-region" />)}
+      {rendered.regions.map((r) => <path key={r.key} d={r.d} fill={r.fill} className="map-region" data-region={r.key} />)}
       {rendered.labels.map((l) => (
         <text key={l.key} x={l.x} y={l.y} style={{ fontSize: labelFont(scale) }} className="map-region-label">{l.name}</text>
       ))}
