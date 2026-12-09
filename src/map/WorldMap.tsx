@@ -13,7 +13,11 @@ const countries = JSON.parse(countriesRaw) as Topology;
 
 const PALETTE = ['#6d8fb3', '#8ba36b', '#c2914f', '#bd6f6f', '#9a82bd', '#bfa243', '#63a39f', '#b376a0'];
 
-const LABEL_SIZE = 7;
+const LABEL_SIZE = 11;
+
+function labelFont(scale: number) {
+  return Math.max(LABEL_SIZE / 1.4, LABEL_SIZE / Math.sqrt(scale));
+}
 
 interface CountryFeature { key: string; name: string; feature: unknown; fill: string; }
 interface RegionGeom { key: string; geometry: unknown; fill: string; }
@@ -129,10 +133,10 @@ export function WorldMap({ era, rotation, scale, revealed, ariaLabel }: {
       {rendered.countries.map((c) => <path key={c.key} d={c.d} fill={c.fill} data-country={c.name} className="map-country" />)}
       {rendered.regions.map((r) => <path key={r.key} d={r.d} fill={r.fill} className="map-region" />)}
       {rendered.labels.map((l) => (
-        <text key={l.key} x={l.x} y={l.y} style={{ fontSize: LABEL_SIZE / scale }} className="map-region-label">{l.name}</text>
+        <text key={l.key} x={l.x} y={l.y} style={{ fontSize: labelFont(scale) }} className="map-region-label">{l.name}</text>
       ))}
       {rendered.revealedLabels.map((l) => (
-        <text key={l.key} x={l.x} y={l.y} style={{ fontSize: LABEL_SIZE / scale }} className="map-country-label">{l.name}</text>
+        <text key={l.key} x={l.x} y={l.y} style={{ fontSize: labelFont(scale) }} className="map-country-label">{l.name}</text>
       ))}
     </svg>
   );
