@@ -169,7 +169,7 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
         if (moved < 6) {
           const el = document.elementFromPoint(e.clientX, e.clientY);
           const name = el?.getAttribute('data-country');
-          if (name) setRevealedCountries((names) => names.includes(name) ? names : [...names, name]);
+          if (name) setRevealedCountries((names) => names.includes(name) ? names.filter((n) => n !== name) : [...names, name]);
         }
         tapStart.current = null;
       }
@@ -284,10 +284,10 @@ function Puzzle({ round, mode, setMode, onNext, last, focusMap, coach, onDismiss
       <figcaption>
         <span>{revealedCountries.length === 0
           ? 'Tap a country to read its name'
-          : `Inspecting: ${revealedCountries[revealedCountries.length - 1]} · ${revealedCountries.length} name${revealedCountries.length === 1 ? '' : 's'}`}</span>
+          : `Tap again to hide a name · ${revealedCountries[revealedCountries.length - 1]} · ${revealedCountries.length} name${revealedCountries.length === 1 ? '' : 's'}`}</span>
         <span className="map-note">International borders shown, simplified</span>
       </figcaption>
-      <p id="map-help" className="sr-only">Drag to rotate the globe, or focus it and use the arrow keys. Scroll, pinch, or press plus and minus to zoom. Tap a country to reveal its name.</p>
+      <p id="map-help" className="sr-only">Drag to rotate the globe, or focus it and use the arrow keys. Scroll, pinch, or press plus and minus to zoom. Tap a country to toggle its name.</p>
     </figure>
 
     {result ? <section id="result" aria-labelledby="result-title">
